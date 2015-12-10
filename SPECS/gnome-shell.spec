@@ -42,6 +42,9 @@ Patch110: 0001-shell_dbus_acquire_name-Don-t-leak-error.patch
 Patch111: 0002-shell_dbus_acquire_name-Don-t-leak-the-result.patch
 Patch112: 0003-Check-error-of-g_dbus_proxy_new_sync-call.patch
 
+# CentOS i686 patch
+Patch999: 0001-modalDialog-fix-on-32bit.patch
+
 %define clutter_version 1.15.90
 %define gnome_bluetooth_version 1:3.9.0
 %define gobject_introspection_version 1.41.0
@@ -180,6 +183,10 @@ be used only by extensions.gnome.org.
 %patch111 -p1 -b .dont-leak-more
 %patch112 -p1 -b .clean-exit
 
+%ifarch i686
+%patch999
+%endif
+
 %build
 (if ! test -x configure; then NOCONFIGURE=1 ./autogen.sh; fi;
  %configure --disable-static --disable-compile-warnings)
@@ -244,6 +251,9 @@ glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null 
 %{_libdir}/mozilla/plugins/*.so
 
 %changelog
+* Thu Dec 10 2015 Johnny Hughes <johnny@centos.org> 3.14.4-37.el7.centos
+- fix centos bug 8834 (i686 only)
+
 * Tue Oct 13 2015 Ray Strode <rstrode@redhat.com> 3.14.4-37
 - Fix Username: entry when disable-user-list is on
   Related: #1262999
