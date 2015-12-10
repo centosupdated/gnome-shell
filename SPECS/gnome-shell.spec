@@ -184,7 +184,7 @@ be used only by extensions.gnome.org.
 %patch112 -p1 -b .clean-exit
 
 %ifarch i686
-%patch999
+%patch999 -p1 -b .i686-exit
 %endif
 
 %build
