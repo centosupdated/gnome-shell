@@ -59,6 +59,9 @@ Patch114: video-memory-purge.patch
 # https://bugzilla.gnome.org/show_bug.cgi?id=761566
 Patch120: fix-maximized-windows-flickering-to-the-wrong-struts.patch
 
+# CentOS i686 patch
+Patch999: 0001-modalDialog-fix-on-32bit.patch
+
 %define clutter_version 1.15.90
 %define gnome_bluetooth_version 1:3.9.0
 %define gobject_introspection_version 1.41.0
@@ -215,6 +218,10 @@ be used only by extensions.gnome.org.
 
 %patch120 -p1 -b .wrong-struts
 
+%ifarch i686
+%patch999 -p1 -b .i686-exit
+%endif
+
 %build
 (if ! test -x configure; then NOCONFIGURE=1 ./autogen.sh; fi;
  %configure --disable-static --disable-compile-warnings)
@@ -279,6 +286,9 @@ glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null 
 %{_libdir}/mozilla/plugins/*.so
 
 %changelog
+* Thu Dec 22 2016 Johnny Hughes <johnny@centos.org> - 3.14.4-53
+- fix centos bug 8834 (i686 only)
+
 * Fri Sep 09 2016 Florian Müllner <fmuellner@redhat.com> - 3.14.4-53
 - Improve cycle keybindings
   Resolves: #1306670
