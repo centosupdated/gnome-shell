@@ -1,4 +1,4 @@
-From 3bf7bcd702c28da564814e7a9ce15adb5cd0d67c Mon Sep 17 00:00:00 2001
+From 8f9bce95a2072d03d0af7f04154ee706e82ce433 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Thu, 14 Jun 2018 17:11:30 +0200
 Subject: [PATCH] build: Revert Python3 port
@@ -12,7 +12,7 @@ due to the build system switch.
  3 files changed, 44 insertions(+), 43 deletions(-)
 
 diff --git a/meson.build b/meson.build
-index f38798caf..ef34a71d2 100644
+index 978ed6506..663a4d06f 100644
 --- a/meson.build
 +++ b/meson.build
 @@ -137,7 +137,7 @@ if get_option('man')
@@ -278,5 +278,5 @@ index b2a4521a3..55bfdf39f 100755
      return True
  
 -- 
-2.21.0
+2.19.0.rc0
 
