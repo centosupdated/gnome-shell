@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.28.3
-Release:        11%{?dist}
+Release:        13%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -52,6 +52,9 @@ Patch52: 0001-network-Don-t-assume-the-active-connection-has-been-.patch
 
 # Backport dnd fix (#1685997)
 Patch53: 0001-dnd-Nullify-_dragActor-after-we-ve-destroyed-it-and-.patch
+
+# Handle rapid mouse input better (#1756263)
+Patch54: 0001-boxpointer-Ungrab-pointer-when-hiding.patch
 
 %define libcroco_version 0.6.8
 %define eds_version 3.17.2
@@ -266,6 +269,14 @@ glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null 
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Wed Oct 02 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-13
+- Change method for handling rapid mouse input better
+  Resolves: #1756263
+
+* Fri Sep 27 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-12
+- Handle rapid mouse input better
+  Resolves: #1756263
+
 * Fri May 24 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.3-11
 - Fix unresponsive-app dialog blocking other windows
   Resolves: #1713776
