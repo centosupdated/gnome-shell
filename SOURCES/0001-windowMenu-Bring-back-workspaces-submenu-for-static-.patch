@@ -1,4 +1,4 @@
-From fc6c039871827fb7ec26362b39b515f438122af5 Mon Sep 17 00:00:00 2001
+From 20640a92f98e2145b9b6581209c978e9f6f78801 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Tue, 14 Mar 2017 17:04:36 +0100
 Subject: [PATCH] windowMenu: Bring back workspaces submenu for static
@@ -9,24 +9,25 @@ moving to a specific workspace was intentionally left out; some people
 are quite attached to it though, so bring it back when static workspaces
 are used.
 ---
- js/ui/windowMenu.js | 16 ++++++++++++++++
- 1 file changed, 16 insertions(+)
+ js/ui/windowMenu.js | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
 
 diff --git a/js/ui/windowMenu.js b/js/ui/windowMenu.js
-index f0e564b7e..8c97a1eec 100644
+index 628f145ea..f8eb4398c 100644
 --- a/js/ui/windowMenu.js
 +++ b/js/ui/windowMenu.js
-@@ -123,6 +123,22 @@ var WindowMenu = new Lang.Class({
+@@ -115,6 +115,23 @@ var WindowMenu = class extends PopupMenu.PopupMenu {
                          window.change_workspace(workspace.get_neighbor(dir));
                      });
                  }
 +
-+                let nWorkspaces = global.screen.n_workspaces;
++                let { workspaceManager } = global;
++                let nWorkspaces = workspaceManager.n_workspaces;
 +                if (nWorkspaces > 1 && !Meta.prefs_get_dynamic_workspaces()) {
 +                    item = new PopupMenu.PopupSubMenuMenuItem(_("Move to another workspace"));
 +                    this.addMenuItem(item);
 +
-+                    let currentIndex = global.screen.get_active_workspace_index();
++                    let currentIndex = workspaceManager.get_active_workspace_index();
 +                    for (let i = 0; i < nWorkspaces; i++) {
 +                        let index = i;
 +                        let name = Meta.prefs_get_workspace_name(i);
@@ -40,5 +41,5 @@ index f0e564b7e..8c97a1eec 100644
          }
  
 -- 
-2.20.1
+2.21.0
 

@@ -1,4 +1,4 @@
-From 23a06b9b965f6de4d58d3addf2a73dd7b6c15e29 Mon Sep 17 00:00:00 2001
+From 1dcae7bbba222a1c8bdfc2d76a9f716e638b0334 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 8 Jun 2017 12:04:31 -0400
 Subject: [PATCH] data: install process-working.svg to filesystem
@@ -21,17 +21,17 @@ index 22bae3dd2..d5acb8d10 100644
 +
 +install_data('process-working.svg', install_dir: themedir)
 diff --git a/meson.build b/meson.build
-index 663a4d06f..353eff05a 100644
+index 21a80bcc8..0acaba705 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -56,6 +56,7 @@ mozplugindir = join_paths(libdir, 'mozilla', 'plugins')
+@@ -57,6 +57,7 @@ localedir = join_paths(datadir, 'locale')
  portaldir = join_paths(datadir, 'xdg-desktop-portal', 'portals')
  schemadir = join_paths(datadir, 'glib-2.0', 'schemas')
  servicedir = join_paths(datadir, 'dbus-1', 'services')
 +themedir = join_paths(pkgdatadir, 'theme')
  
- plugindir = get_variable('BROWSER_PLUGIN_DIR', mozplugindir)
- 
+ # XXX: Once https://github.com/systemd/systemd/issues/9595 is fixed and we can
+ # depend on this version, replace with something like:
 -- 
-2.20.1
+2.21.0
 

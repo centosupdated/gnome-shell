@@ -1,25 +1,28 @@
-From 45730de08bf34ac5e3e55eeac843bf640af031bb Mon Sep 17 00:00:00 2001
+From d1a20dc80c3414ba4cb7bf839a25de49d30ab400 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Mon, 21 Sep 2015 20:18:12 +0200
 Subject: [PATCH] extensionSystem: Notify about extension issues on update
 
 ---
- js/ui/extensionSystem.js | 32 ++++++++++++++++++++++++++++++++
- 1 file changed, 32 insertions(+)
+ js/ui/extensionSystem.js | 34 +++++++++++++++++++++++++++++++++-
+ 1 file changed, 33 insertions(+), 1 deletion(-)
 
 diff --git a/js/ui/extensionSystem.js b/js/ui/extensionSystem.js
-index a013a3ee7..9b6fcb60b 100644
+index 9ffdb4f3d..eb820ba4f 100644
 --- a/js/ui/extensionSystem.js
 +++ b/js/ui/extensionSystem.js
-@@ -7,6 +7,7 @@ const GLib = imports.gi.GLib;
- const Gio = imports.gi.Gio;
- const St = imports.gi.St;
+@@ -1,8 +1,9 @@
+ // -*- mode: js; js-indent-level: 4; indent-tabs-mode: nil -*-
+ 
+-const { Gio, St } = imports.gi;
++const { Gio, GLib, St } = imports.gi;
+ const Signals = imports.signals;
  
 +const Config = imports.misc.config;
  const ExtensionUtils = imports.misc.extensionUtils;
  const Main = imports.ui.main;
  
-@@ -306,6 +307,36 @@ function _onVersionValidationChanged() {
+@@ -312,6 +313,36 @@ function _onVersionValidationChanged() {
      }
  }
  
@@ -56,7 +59,7 @@ index a013a3ee7..9b6fcb60b 100644
  function _loadExtensions() {
      global.settings.connect('changed::' + ENABLED_EXTENSIONS_KEY, onEnabledExtensionsChanged);
      global.settings.connect('changed::' + DISABLE_USER_EXTENSIONS_KEY, onEnabledExtensionsChanged);
-@@ -320,6 +351,7 @@ function _loadExtensions() {
+@@ -326,6 +357,7 @@ function _loadExtensions() {
              extension.type = ExtensionUtils.ExtensionType.SESSION_MODE;
      });
      finder.scanExtensions();
@@ -65,5 +68,5 @@ index a013a3ee7..9b6fcb60b 100644
  
  function enableAllExtensions() {
 -- 
-2.20.1
+2.21.0
 

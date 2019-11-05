@@ -1,4 +1,4 @@
-From e2a0880744b7e508fba7728c6810ac43f3ea2a87 Mon Sep 17 00:00:00 2001
+From 53eba56c29c2c3f25bdfc4b73d1b9ce74ce2504b Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Thu, 9 Mar 2017 14:44:03 +0100
 Subject: [PATCH] Add 'yelp' to default favorites
@@ -9,7 +9,7 @@ Help should be easily available, so add it to the default favorites.
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/data/org.gnome.shell.gschema.xml.in b/data/org.gnome.shell.gschema.xml.in
-index 868d8edc9..8fb7f7291 100644
+index 2f50036d0..40526187e 100644
 --- a/data/org.gnome.shell.gschema.xml.in
 +++ b/data/org.gnome.shell.gschema.xml.in
 @@ -39,7 +39,7 @@
@@ -22,5 +22,5 @@ index 868d8edc9..8fb7f7291 100644
        <description>
          The applications corresponding to these identifiers
 -- 
-2.20.1
+2.21.0
 

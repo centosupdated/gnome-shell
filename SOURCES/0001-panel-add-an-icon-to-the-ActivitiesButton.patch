@@ -1,4 +1,4 @@
-From 2fbce93b61f2a59871910c46f1e99ef28146a6db Mon Sep 17 00:00:00 2001
+From aadb0e19999c339ac1d6501a2e52b363e57e26ef Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Wed, 15 Jan 2014 16:45:34 -0500
 Subject: [PATCH] panel: add an icon to the ActivitiesButton
@@ -10,10 +10,10 @@ Requested by brand
  2 files changed, 13 insertions(+), 1 deletion(-)
 
 diff --git a/data/theme/gnome-shell-sass/_common.scss b/data/theme/gnome-shell-sass/_common.scss
-index ee643c440..f1aaea689 100644
+index a382ce561..3b0d2bf04 100644
 --- a/data/theme/gnome-shell-sass/_common.scss
 +++ b/data/theme/gnome-shell-sass/_common.scss
-@@ -776,6 +776,11 @@ StScrollBar {
+@@ -769,6 +769,11 @@ StScrollBar {
        //dimensions of the icon are hardcoded
      }
  
@@ -22,14 +22,14 @@ index ee643c440..f1aaea689 100644
 +      icon-size: 1em;
 +    }
 +
-     .system-status-icon,
-     .app-menu-icon > StIcon,
-     .popup-menu-arrow {
+     &:hover {
+       color: lighten($fg_color, 10%);
+     }
 diff --git a/js/ui/panel.js b/js/ui/panel.js
-index 2f593247d..d1a572503 100644
+index 16484850a..ede1c2b82 100644
 --- a/js/ui/panel.js
 +++ b/js/ui/panel.js
-@@ -406,11 +406,18 @@ var ActivitiesButton = new Lang.Class({
+@@ -465,11 +465,18 @@ class ActivitiesButton extends PanelMenu.Button {
  
          this.actor.name = 'panelActivities';
  
@@ -50,5 +50,5 @@ index 2f593247d..d1a572503 100644
          this.actor.label_actor = this._label;
  
 -- 
-2.20.1
+2.21.0
 

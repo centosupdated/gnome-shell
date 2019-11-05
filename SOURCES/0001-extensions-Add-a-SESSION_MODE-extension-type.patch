@@ -1,4 +1,4 @@
-From 55bd98676e92f181c85813b1d16e92a9769c901f Mon Sep 17 00:00:00 2001
+From 720eb83ba0b0e5e37185d7e7ed86fe9175cf18f4 Mon Sep 17 00:00:00 2001
 From: Rui Matos <tiagomatos@gmail.com>
 Date: Fri, 8 Nov 2013 13:58:09 +0100
 Subject: [PATCH] extensions: Add a SESSION_MODE extension type
@@ -11,7 +11,7 @@ different way since they can't be disabled.
  2 files changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/js/misc/extensionUtils.js b/js/misc/extensionUtils.js
-index 9f77b4c40..1e25da335 100644
+index cf308b31f..fb1e2b506 100644
 --- a/js/misc/extensionUtils.js
 +++ b/js/misc/extensionUtils.js
 @@ -13,7 +13,8 @@ const FileUtils = imports.misc.fileUtils;
@@ -25,10 +25,10 @@ index 9f77b4c40..1e25da335 100644
  
  // Maps uuid -> metadata object
 diff --git a/js/ui/extensionSystem.js b/js/ui/extensionSystem.js
-index e35c01ab8..a013a3ee7 100644
+index 6244c39b4..9ffdb4f3d 100644
 --- a/js/ui/extensionSystem.js
 +++ b/js/ui/extensionSystem.js
-@@ -316,6 +316,8 @@ function _loadExtensions() {
+@@ -322,6 +322,8 @@ function _loadExtensions() {
      let finder = new ExtensionUtils.ExtensionFinder();
      finder.connect('extension-found', (finder, extension) => {
          loadExtension(extension);
@@ -38,5 +38,5 @@ index e35c01ab8..a013a3ee7 100644
      finder.scanExtensions();
  }
 -- 
-2.20.1
+2.21.0
 

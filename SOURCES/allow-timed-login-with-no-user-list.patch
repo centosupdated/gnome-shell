@@ -1,4 +1,4 @@
-From ca59b5fa9e089177676c0590924e734910377102 Mon Sep 17 00:00:00 2001
+From de891fadb0b40a9b6e84131b82086e42d86992a1 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 19 Apr 2016 13:12:46 -0400
 Subject: [PATCH] loginDialog: allow timed login with disabled user list
@@ -12,15 +12,15 @@ It accomplishes this by putting the timed login indicator on the
 auth prompt, in that scenario.
 ---
  data/theme/gnome-shell-sass/_common.scss |  4 +++
- js/gdm/authPrompt.js                     | 40 ++++++++++++++++++++++++
- js/gdm/loginDialog.js                    | 28 +++++++++++++++--
- 3 files changed, 70 insertions(+), 2 deletions(-)
+ js/gdm/authPrompt.js                     | 41 +++++++++++++++++++++++-
+ js/gdm/loginDialog.js                    | 23 ++++++++++++-
+ 3 files changed, 66 insertions(+), 2 deletions(-)
 
 diff --git a/data/theme/gnome-shell-sass/_common.scss b/data/theme/gnome-shell-sass/_common.scss
-index 2f05098df..4e82ef58b 100644
+index a6357baad..c2df28279 100644
 --- a/data/theme/gnome-shell-sass/_common.scss
 +++ b/data/theme/gnome-shell-sass/_common.scss
-@@ -1825,6 +1825,10 @@ StScrollBar {
+@@ -1856,6 +1856,10 @@ StScrollBar {
        padding-bottom: 12px;
        spacing: 8px;
        width: 23em;
@@ -32,18 +32,18 @@ index 2f05098df..4e82ef58b 100644
  
    .login-dialog-prompt-label {
 diff --git a/js/gdm/authPrompt.js b/js/gdm/authPrompt.js
-index 89cef4d5d..e44281117 100644
+index 27eb31a89..cf77b3f26 100644
 --- a/js/gdm/authPrompt.js
 +++ b/js/gdm/authPrompt.js
-@@ -2,6 +2,7 @@
+@@ -1,6 +1,6 @@
+ // -*- mode: js; js-indent-level: 4; indent-tabs-mode: nil -*-
  
- const Clutter = imports.gi.Clutter;
- const Gio = imports.gi.Gio;
-+const GLib = imports.gi.GLib;
- const Lang = imports.lang;
- const Pango = imports.gi.Pango;
+-const { Clutter, Pango, Shell, St } = imports.gi;
++const { Clutter, GLib, Pango, Shell, St } = imports.gi;
  const Signals = imports.signals;
-@@ -117,6 +118,11 @@ var AuthPrompt = new Lang.Class({
+ 
+ const Animation = imports.ui.animation;
+@@ -111,6 +111,11 @@ var AuthPrompt = class {
  
          this._entry.grab_key_focus();
  
@@ -55,9 +55,9 @@ index 89cef4d5d..e44281117 100644
          this._message = new St.Label({ opacity: 0,
                                         styleClass: 'login-dialog-message' });
          this._message.clutter_text.line_wrap = true;
-@@ -142,6 +148,40 @@ var AuthPrompt = new Lang.Class({
+@@ -135,6 +140,40 @@ var AuthPrompt = class {
          this._defaultButtonWell.add_child(this._spinner.actor);
-     },
+     }
  
 +    showTimedLoginIndicator(time) {
 +        let hold = new Batch.Hold();
@@ -83,7 +83,7 @@ index 89cef4d5d..e44281117 100644
 +        GLib.Source.set_name_by_id(this._timedLoginTimeoutId, '[gnome-shell] this._timedLoginTimeoutId');
 +
 +        return hold;
-+    },
++    }
 +
 +    hideTimedLoginIndicator() {
 +        if (this._timedLoginTimeoutId) {
@@ -91,16 +91,16 @@ index 89cef4d5d..e44281117 100644
 +            this._timedLoginTimeoutId = 0;
 +        }
 +        this._timedLoginIndicator.scale_x = 0.;
-+    },
++    }
 +
      _onDestroy() {
          if (this._preemptiveAnswerWatchId) {
              this._idleMonitor.remove_watch(this._preemptiveAnswerWatchId);
 diff --git a/js/gdm/loginDialog.js b/js/gdm/loginDialog.js
-index 4a93545af..65d9edf1a 100644
+index 6c4d1357d..9aaa013d8 100644
 --- a/js/gdm/loginDialog.js
 +++ b/js/gdm/loginDialog.js
-@@ -738,6 +738,9 @@ var LoginDialog = new Lang.Class({
+@@ -734,6 +734,9 @@ var LoginDialog = GObject.registerClass({
  
              if (this._authPrompt.verificationStatus == AuthPrompt.AuthPromptStatus.NOT_VERIFYING)
                  this._authPrompt.reset();
@@ -108,16 +108,11 @@ index 4a93545af..65d9edf1a 100644
 +            if (this._disableUserList && this._timedLoginUserListHold)
 +                this._timedLoginUserListHold.release();
          }
-     },
+     }
  
-@@ -1019,17 +1022,33 @@ var LoginDialog = new Lang.Class({
-     },
- 
-     _startTimedLogin(userName, delay) {
-+        this._timedLoginUserName = userName;
-         this._timedLoginItem = null;
-         this._timedLoginDelay = delay;
-         this._timedLoginAnimationTime = delay;
+@@ -1020,9 +1023,21 @@ var LoginDialog = GObject.registerClass({
+         let loginItem = null;
+         let animationTime;
  
 -        let tasks = [() => this._waitForItemForUser(userName),
 +        let tasks = [() => {
@@ -135,37 +130,29 @@ index 4a93545af..65d9edf1a 100644
 +                         if (this._disableUserList)
 +                             return;
 +
-                          this._timedLoginItem = this._userList.getItemFromUserName(userName);
+                          loginItem = this._userList.getItemFromUserName(userName);
+ 
+                          // If there is an animation running on the item, reset it.
+@@ -1030,6 +1045,9 @@ var LoginDialog = GObject.registerClass({
                       },
  
                       () => {
 +                         if (this._disableUserList)
 +                             return;
 +
-                          // If we're just starting out, start on the right
-                          // item.
+                          // If we're just starting out, start on the right item.
                           if (!this._userManager.is_loaded) {
-@@ -1040,6 +1059,9 @@ var LoginDialog = new Lang.Class({
-                      this._blockTimedLoginUntilIdle,
+                              this._userList.jumpToItem(loginItem);
+@@ -1051,6 +1069,9 @@ var LoginDialog = GObject.registerClass({
+                      },
  
                       () => {
 +                         if (this._disableUserList)
 +                             return;
 +
-                          this._userList.scrollToItem(this._timedLoginItem);
-                      },
- 
-@@ -1064,7 +1086,9 @@ var LoginDialog = new Lang.Class({
-         if (this._timedLoginItem)
-             this._timedLoginItem.hideTimedLoginIndicator();
- 
--        let userName = this._timedLoginItem.user.get_user_name();
-+        this._authPrompt.hideTimedLoginIndicator();
-+
-+        let userName = this._timedLoginUserName;
- 
-         if (userName)
-             this._startTimedLogin(userName, this._timedLoginDelay);
+                          // If idle timeout is done, make sure the timed login indicator is shown
+                          if (delay > _TIMED_LOGIN_IDLE_THRESHOLD &&
+                              this._authPrompt.actor.visible)
 -- 
-2.20.1
+2.21.0
 

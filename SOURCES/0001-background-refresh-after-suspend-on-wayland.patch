@@ -1,4 +1,4 @@
-From 2d63749878c1afa7d83a44c4d5e6c1aec3414b71 Mon Sep 17 00:00:00 2001
+From 165fc5147cd2c9bf4bc10a1c5a9a940ec4ddd8d9 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 15 Jan 2019 12:51:16 -0500
 Subject: [PATCH 1/4] background: refresh after suspend on wayland
@@ -11,37 +11,10 @@ We need to do it on wayland, too.
  1 file changed, 3 deletions(-)
 
 diff --git a/src/shell-util.c b/src/shell-util.c
-index 70b8c0611..c43bf4cc5 100644
+index 31bb18e70..c6e5abed6 100644
 --- a/src/shell-util.c
 +++ b/src/shell-util.c
-@@ -372,63 +372,60 @@ shell_util_cursor_tracker_to_clutter (MetaCursorTracker *tracker,
-       clutter_actor_show (CLUTTER_ACTOR (texture));
-       clutter_texture_set_cogl_texture (texture, sprite);
-     }
-   else
-     {
-       clutter_actor_hide (CLUTTER_ACTOR (texture));
-     }
- }
- 
- typedef const gchar *(*ShellGLGetString) (GLenum);
- 
- static const gchar *
- get_gl_vendor (void)
- {
-   static const gchar *vendor = NULL;
- 
-   if (!vendor)
-     {
-       ShellGLGetString gl_get_string;
-       gl_get_string = (ShellGLGetString) cogl_get_proc_address ("glGetString");
-       if (gl_get_string)
-         vendor = gl_get_string (GL_VENDOR);
-     }
- 
-   return vendor;
- }
- 
+@@ -395,9 +395,6 @@ get_gl_vendor (void)
  gboolean
  shell_util_need_background_refresh (void)
  {
@@ -51,33 +24,6 @@ index 70b8c0611..c43bf4cc5 100644
    if (g_strcmp0 (get_gl_vendor (), "NVIDIA Corporation") == 0)
      return TRUE;
  
-   return FALSE;
- }
- 
- static gboolean
- canvas_draw_cb (ClutterContent *content,
-                 cairo_t        *cr,
-                 gint            width,
-                 gint            height,
-                 gpointer        user_data)
- {
-   cairo_surface_t *surface = user_data;
- 
-   cairo_set_source_surface (cr, surface, 0, 0);
-   cairo_paint (cr);
- 
-   return FALSE;
- }
- 
- /**
-  * shell_util_get_content_for_window_actor:
-  * @window_actor: a #MetaWindowActor
-  * @window_rect: a #MetaRectangle
-  *
-  * Returns: (transfer full): a new #ClutterContent
-  */
- ClutterContent *
- shell_util_get_content_for_window_actor (MetaWindowActor *window_actor,
 -- 
-2.18.1
+2.21.0
 

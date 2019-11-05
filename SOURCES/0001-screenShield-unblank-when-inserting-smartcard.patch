@@ -1,4 +1,4 @@
-From 7d34369b7a011a3a0377f19d342e1663a04d6027 Mon Sep 17 00:00:00 2001
+From cacce594f07295bb1b9e0685913a287e3cea2453 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 3 Jul 2015 13:54:36 -0400
 Subject: [PATCH] screenShield: unblank when inserting smartcard
@@ -13,10 +13,10 @@ action to get the screen to unblank.
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/js/ui/screenShield.js b/js/ui/screenShield.js
-index 2d8d9b3f6..ebba6c82a 100644
+index a005a206b..cd38f11fc 100644
 --- a/js/ui/screenShield.js
 +++ b/js/ui/screenShield.js
-@@ -515,8 +515,10 @@ var ScreenShield = new Lang.Class({
+@@ -513,8 +513,10 @@ var ScreenShield = class {
          this._smartcardManager = SmartcardManager.getSmartcardManager();
          this._smartcardManager.connect('smartcard-inserted',
                                         (manager, token) => {
@@ -29,5 +29,5 @@ index 2d8d9b3f6..ebba6c82a 100644
  
          this._oVirtCredentialsManager = OVirt.getOVirtCredentialsManager();
 -- 
-2.20.1
+2.21.0
 

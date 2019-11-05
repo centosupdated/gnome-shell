@@ -1,6 +1,6 @@
 Name:           gnome-shell
-Version:        3.28.3
-Release:        10%{?dist}
+Version:        3.32.2
+Release:        9%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -8,7 +8,7 @@ License:        GPLv2+
 Provides:       desktop-notification-daemon
 URL:            https://wiki.gnome.org/Projects/GnomeShell
 #VCS:           git:git://git.gnome.org/gnome-shell
-Source0:        http://download.gnome.org/sources/gnome-shell/3.28/%{name}-%{version}.tar.xz
+Source0:        http://download.gnome.org/sources/gnome-shell/3.32/%{name}-%{version}.tar.xz
 
 # Replace Epiphany with Firefox in the default favourite apps list
 Patch1: gnome-shell-favourite-apps-firefox.patch
@@ -32,29 +32,14 @@ Patch32: 0001-extensionSystem-Notify-about-extension-issues-on-upd.patch
 Patch33: 0001-panel-add-an-icon-to-the-ActivitiesButton.patch
 Patch34: 0001-app-Fall-back-to-window-title-instead-of-WM_CLASS.patch
 Patch35: 0001-windowMenu-Bring-back-workspaces-submenu-for-static-.patch
-Patch36: 0001-global-Allow-overriding-the-override-schema.patch
-Patch37: 0001-altSwitcher-Fix-error-when-all-alternatives-are-disa.patch
 Patch38: 0001-appDisplay-Show-full-app-name-on-hover.patch
-Patch39: 0001-app-Close-all-closable-windows-from-quit.patch
-Patch40: fix-close-dialog-annoyances.patch
-
-# Backport remote access control UI from gnome 3.30
-Patch50: 0001-Add-remote-access-indication-and-control.patch
-Patch51: 0002-remoteAccess-Make-indicator-orange.patch
-
-# Backport Introspect API from gnome 3.32
-Patch52: 0001-Add-app-introspection-API.patch
-Patch53: 0002-introspect-Add-GetWindows-method.patch
+Patch39: horizontal-workspace-support.patch
+Patch40: 0001-animation-fix-unintentional-loop-while-polkit-dialog.patch
+Patch41: 0001-workspacesView-Work-around-spurious-allocation-chang.patch
+Patch42: 0001-layout-Make-the-hot-corner-optional.patch
 
 # Backport JS invalid access warnings (#1651894, #1663171, #1642482, #1637622)
 Patch54: fix-invalid-access-warnings.patch
-Patch55: 0001-osdWindow-Disconnect-signals-on-destroy.patch
-
-# Fix added input sources working only after re-login (#1628154)
-Patch56: 0001-keyboardManager-Avoid-idempotent-calls-to-meta_backe.patch
-
-# Backport IM support fixes
-Patch57: backport-im-fixes.patch
 
 # suspend/resume fix on nvidia (#1663440)
 Patch10001: 0001-background-refresh-after-suspend-on-wayland.patch
@@ -67,29 +52,26 @@ Patch10004: 0004-background-refresh-background-on-gl-video-memory-pur.patch
 %define gnome_desktop_version 3.7.90
 %define glib2_version 2.56.0
 %define gobject_introspection_version 1.49.1
-%define gjs_version 1.51.90
+%define gjs_version 1.54.0
 %define gtk3_version 3.15.0
-%define json_glib_version 0.13.2
-%define mutter_version 3.28.0
+%define mutter_version 3.32
 %define polkit_version 0.100
-%define gsettings_desktop_schemas_version 3.21.3
+%define gsettings_desktop_schemas_version 3.32.0-3
 %define ibus_version 1.5.2
 %define gnome_bluetooth_version 1:3.9.0
 %define gstreamer_version 1.4.5
 
+BuildRequires:  gcc
 BuildRequires:  meson
 BuildRequires:  git
 BuildRequires:  ibus-devel >= %{ibus_version}
 BuildRequires:  chrpath
-BuildRequires:  dbus-glib-devel
 BuildRequires:  desktop-file-utils
 BuildRequires:  evolution-data-server-devel >= %{eds_version}
 BuildRequires:  gcr-devel
 BuildRequires:  gjs-devel >= %{gjs_version}
 BuildRequires:  glib2-devel >= %{glib2_version}
 BuildRequires:  gobject-introspection >= %{gobject_introspection_version}
-BuildRequires:  json-glib-devel >= %{json_glib_version}
-BuildRequires:  upower-devel
 BuildRequires:  mesa-libGL-devel
 BuildRequires:  NetworkManager-libnm-devel
 BuildRequires:  polkit-devel >= %{polkit_version}
@@ -102,7 +84,8 @@ BuildRequires:  gtk3-devel >= %{gtk3_version}
 BuildRequires:  gettext >= 0.19.6
 BuildRequires:  libcanberra-devel
 BuildRequires:  libcroco-devel >= %{libcroco_version}
-BuildRequires:  python3-devel
+BuildRequires:  pkgconfig(libsystemd)
+BuildRequires:  python3
 
 # for barriers
 BuildRequires:  libXfixes-devel >= 5.0
@@ -132,10 +115,6 @@ Requires:       gtk3%{?_isa} >= %{gtk3_version}
 Requires:       libnma%{?_isa}
 # needed for loading SVG's via gdk-pixbuf
 Requires:       librsvg2%{?_isa}
-# needed as it is now split from Clutter
-Requires:       json-glib%{?_isa} >= %{json_glib_version}
-# For $libdir/mozilla/plugins
-Requires:       mozilla-filesystem%{?_isa}
 Requires:       mutter%{?_isa} >= %{mutter_version}
 Requires:       upower%{?_isa}
 Requires:       polkit%{?_isa} >= %{polkit_version}
@@ -154,12 +133,16 @@ Requires:       gdm-libs%{?_isa}
 # needed for settings items in menus
 Requires:       control-center
 # needed by some utilities
-Requires:       %{__python3}
+Requires:       python3%{_isa}
 # needed for the dual-GPU launch menu
 Requires:       switcheroo-control
 # needed for clocks/weather integration
 Requires:       geoclue2-libs%{?_isa}
 Requires:       libgweather%{?_isa}
+# needed for thunderbolt support
+Requires:       bolt%{?_isa}
+# Needed for launching flatpak apps etc
+Requires:       xdg-desktop-portal-gtk
 
 %description
 GNOME Shell provides core user interface functions for the GNOME 3 desktop,
@@ -189,20 +172,15 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/org.gnome.Shell.deskt
 desktop-file-validate %{buildroot}%{_datadir}/applications/gnome-shell-extension-prefs.desktop
 desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.desktop
 
-%preun
-glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null ||:
-
-%posttrans
-glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null ||:
-
 %files -f %{name}.lang
 %license COPYING
-%doc README
+%doc README.md
 %{_bindir}/gnome-shell
 %{_bindir}/gnome-shell-extension-tool
 %{_bindir}/gnome-shell-perf-tool
 %{_bindir}/gnome-shell-extension-prefs
 %{_datadir}/glib-2.0/schemas/*.xml
+%{_datadir}/glib-2.0/schemas/00_org.gnome.shell.gschema.override
 %{_datadir}/applications/org.gnome.Shell.desktop
 %{_datadir}/applications/gnome-shell-extension-prefs.desktop
 %{_datadir}/applications/evolution-calendar.desktop
@@ -212,22 +190,27 @@ glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null 
 %{_datadir}/dbus-1/services/org.gnome.Shell.CalendarServer.service
 %{_datadir}/dbus-1/services/org.gnome.Shell.HotplugSniffer.service
 %{_datadir}/dbus-1/services/org.gnome.Shell.PortalHelper.service
+%{_datadir}/dbus-1/interfaces/org.gnome.Shell.Extensions.xml
+%{_datadir}/dbus-1/interfaces/org.gnome.Shell.Introspect.xml
 %{_datadir}/dbus-1/interfaces/org.gnome.Shell.PadOsd.xml
 %{_datadir}/dbus-1/interfaces/org.gnome.Shell.Screencast.xml
 %{_datadir}/dbus-1/interfaces/org.gnome.Shell.Screenshot.xml
 %{_datadir}/dbus-1/interfaces/org.gnome.ShellSearchProvider.xml
 %{_datadir}/dbus-1/interfaces/org.gnome.ShellSearchProvider2.xml
-%{_datadir}/dbus-1/interfaces/org.gnome.Shell.Introspect.xml
+%{_userunitdir}/gnome-shell.service
+%{_userunitdir}/gnome-shell-wayland.target
+%{_userunitdir}/gnome-shell-x11.target
+%{_sysconfdir}/xdg/autostart/gnome-shell-overrides-migration.desktop
 # Co own directory instead of pulling in xdg-desktop-portal - we
 # are providing a backend to the portal, not depending on it
 %dir %{_datadir}/xdg-desktop-portal/portals/
 %{_datadir}/xdg-desktop-portal/portals/gnome-shell.portal
 %{_libdir}/gnome-shell/
-%{_libdir}/mozilla/plugins/*.so
 %{_libexecdir}/gnome-shell-calendar-server
 %{_libexecdir}/gnome-shell-perf-helper
 %{_libexecdir}/gnome-shell-hotplug-sniffer
 %{_libexecdir}/gnome-shell-portal-helper
+%{_libexecdir}/gnome-shell-overrides-migration.sh
 # Co own these directories instead of pulling in GConf
 # after all, we are trying to get rid of GConf with these files
 %dir %{_datadir}/GConf
@@ -236,6 +219,42 @@ glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null 
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Thu Aug 15 2019 Jonas Ådahl <jadahl@redhat.com> - 3.32.2-9
+- Depend on correct gsettings-desktop-schemas version
+  Related: #1704355
+
+* Wed Aug 14 2019 Jonas Ådahl <jadahl@redhat.com> - 3.32.2-8
+- Depend on required gsettings-desktop-schemas version
+  Related: #1704355
+
+* Tue Jul 23 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.2-7
+- Make the hot corner optional
+  Resolves: #1704355
+
+* Fri Jul 12 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.2-6
+- Fix warnings triggered by spurious allocations
+  Resolves: #1719279
+
+* Wed Jul 10 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.2-5
+- Fix infinite loop in spinner animation
+  Resolves: #1725555
+
+* Tue Jun 18 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.2-4
+- Adjust more shortcut handlers for horizontal workspaces
+  Related: #1704360
+
+* Wed Jun 12 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.2-3
+- Support horizontal workspaces in gestures/keybindings/animations
+  Related: #1704360
+
+* Fri May 31 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.2-2
+- Adjust downstream patch to mutter changes
+  Resolves: #1715738
+
+* Thu May 23 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.2-1
+- Update to 3.32.2
+  Resolves: #1698520
+
 * Mon Feb 11 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.3-10
 - Backport another IM fix (#1668979)
 
