@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        4%{?dist}
+Release:        13%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -34,6 +34,15 @@ Patch34: 0001-app-Fall-back-to-window-title-instead-of-WM_CLASS.patch
 Patch35: 0001-windowMenu-Bring-back-workspaces-submenu-for-static-.patch
 Patch38: 0001-appDisplay-Show-full-app-name-on-hover.patch
 Patch39: horizontal-workspace-support.patch
+Patch40: 0001-animation-fix-unintentional-loop-while-polkit-dialog.patch
+Patch41: 0001-workspacesView-Work-around-spurious-allocation-chang.patch
+Patch42: 0001-layout-Make-the-hot-corner-optional.patch
+Patch43: fix-app-view-leaks.patch
+Patch44: root-warning.patch
+Patch45: 0001-workspace-Pass-device-to-startDrag.patch
+Patch46: 0001-a11y-Change-HC-icon-theme-first.patch
+Patch47: perf-tool-wayland.patch
+Patch48: 0001-padOsd-Re-query-action-labels-after-mode-switches.patch
 
 # Backport JS invalid access warnings (#1651894, #1663171, #1642482, #1637622)
 Patch54: fix-invalid-access-warnings.patch
@@ -53,7 +62,7 @@ Patch10004: 0004-background-refresh-background-on-gl-video-memory-pur.patch
 %define gtk3_version 3.15.0
 %define mutter_version 3.32
 %define polkit_version 0.100
-%define gsettings_desktop_schemas_version 3.27.90
+%define gsettings_desktop_schemas_version 3.32.0-3
 %define ibus_version 1.5.2
 %define gnome_bluetooth_version 1:3.9.0
 %define gstreamer_version 1.4.5
@@ -70,6 +79,7 @@ BuildRequires:  gjs-devel >= %{gjs_version}
 BuildRequires:  glib2-devel >= %{glib2_version}
 BuildRequires:  gobject-introspection >= %{gobject_introspection_version}
 BuildRequires:  mesa-libGL-devel
+BuildRequires:  mesa-libEGL-devel
 BuildRequires:  NetworkManager-libnm-devel
 BuildRequires:  polkit-devel >= %{polkit_version}
 BuildRequires:  startup-notification-devel
@@ -93,7 +103,7 @@ BuildRequires:  pulseaudio-libs-devel
 %ifnarch s390 s390x ppc ppc64 ppc64p7
 BuildRequires:  gnome-bluetooth-libs-devel >= %{gnome_bluetooth_version}
 %endif
-BuildRequires:  control-center
+#BuildRequires:  control-center
 # Bootstrap requirements
 BuildRequires: gtk-doc
 %ifnarch s390 s390x
@@ -216,6 +226,46 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Mon Dec 16 2019 Carlos Garnacho <cgarnach@redhat.com> - 3.32.2-13
+- Update pad OSD on mode switching
+  Resolves: #1716774
+
+* Fri Dec 13 2019 Carlos Garnacho <cgarnach@redhat.com> - 3.32.2-12
+- Fix window dragging with tablets in the overview
+  Resolves: #1716767
+- Fix high-contrast/symbolic race
+  Resolves: #1730612
+- Make perf-tool usable on wayland
+  Resolves: #1652178
+
+* Mon Dec 02 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.2-11
+- Warn when logging in as root
+  Resolves: #1746327
+
+* Wed Nov 27 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.2-10
+- Fix leaks in app picker
+  Related: #1719819
+
+* Thu Aug 15 2019 Jonas Ådahl <jadahl@redhat.com> - 3.32.2-9
+- Depend on correct gsettings-desktop-schemas version
+  Related: #1704355
+
+* Wed Aug 14 2019 Jonas Ådahl <jadahl@redhat.com> - 3.32.2-8
+- Depend on required gsettings-desktop-schemas version
+  Related: #1704355
+
+* Tue Jul 23 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.2-7
+- Make the hot corner optional
+  Resolves: #1704355
+
+* Fri Jul 12 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.2-6
+- Fix warnings triggered by spurious allocations
+  Resolves: #1719279
+
+* Wed Jul 10 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.2-5
+- Fix infinite loop in spinner animation
+  Resolves: #1725555
+
 * Tue Jun 18 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.2-4
 - Adjust more shortcut handlers for horizontal workspaces
   Related: #1704360
