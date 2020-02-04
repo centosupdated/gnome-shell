@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.28.3
-Release:        13%{?dist}
+Release:        14%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -41,6 +41,7 @@ Patch37: 0001-global-Allow-overriding-the-override-schema.patch
 Patch38: 0001-system-don-t-throw-an-exception-if-power-off-disable.patch
 Patch39: 0001-appDisplay-Show-full-app-name-on-hover.patch
 Patch40: fix-close-dialog-annoyances.patch
+Patch41: 0001-windowManager-ensure-actor-resize-clone-dies-with-ac.patch
 
 # Backported from upstream
 Patch50: 0001-keyboard-Handle-no-window-case-in-FocusTracker.patch
@@ -269,6 +270,10 @@ glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null 
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Tue Dec 03 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.3-14
+- Fix orphaned animation actors
+  Related: #1780030
+
 * Wed Oct 02 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-13
 - Change method for handling rapid mouse input better
   Resolves: #1756263
