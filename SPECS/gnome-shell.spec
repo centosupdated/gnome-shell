@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.28.3
-Release:        14%{?dist}
+Release:        24%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -29,6 +29,14 @@ Patch16: 0001-data-install-process-working.svg-to-filesystem.patch
 Patch17: 0001-loginDialog-make-info-messages-themed.patch
 Patch18: 0001-gdm-add-AuthList-control.patch
 Patch19: 0002-gdmUtil-enable-support-for-GDM-s-ChoiceList-PAM-exte.patch
+Patch20: 0001-objectManager-correct-invalid-index-code-in-onNameVa.patch
+Patch21: 0002-objectManager-correct-other-invalid-index-code-in-on.patch
+Patch22: 0003-objectManager-Fix-undefined-variable.patch
+Patch23: 0004-objectManager-Fix-index-mix-up.patch
+Patch24: 0001-shellEntry-Determine-if-password-entry-from-content-.patch
+Patch25: 0002-shellEntry-if-password-menu-item-a-label-when-it-s-c.patch
+Patch26: 0003-shellEntry-Support-lockdown-of-Show-Text-menu-in-pas.patch
+Patch27: fix-partial-lock-bypass.patch
 
 # Misc.
 Patch30: 0001-shellDBus-Add-a-DBus-method-to-load-a-single-extensi.patch
@@ -41,7 +49,9 @@ Patch37: 0001-global-Allow-overriding-the-override-schema.patch
 Patch38: 0001-system-don-t-throw-an-exception-if-power-off-disable.patch
 Patch39: 0001-appDisplay-Show-full-app-name-on-hover.patch
 Patch40: fix-close-dialog-annoyances.patch
-Patch41: 0001-windowManager-ensure-actor-resize-clone-dies-with-ac.patch
+Patch41: startup-warnings.patch
+Patch42: horizontal-workspace-support.patch
+Patch43: 0001-windowManager-ensure-actor-resize-clone-dies-with-ac.patch
 
 # Backported from upstream
 Patch50: 0001-keyboard-Handle-no-window-case-in-FocusTracker.patch
@@ -54,8 +64,17 @@ Patch52: 0001-network-Don-t-assume-the-active-connection-has-been-.patch
 # Backport dnd fix (#1685997)
 Patch53: 0001-dnd-Nullify-_dragActor-after-we-ve-destroyed-it-and-.patch
 
-# Handle rapid mouse input better (#1756263)
-Patch54: 0001-boxpointer-Ungrab-pointer-when-hiding.patch
+# Backport window management crash fix (#1743913)
+Patch54: 0001-windowManager-listen-actively-to-windows-being-destr.patch
+
+# Handle rapid mouse input better (#1657887)
+Patch55: 0001-boxpointer-Ungrab-pointer-when-hiding.patch
+
+# Fix crash when window removed (#1752547)
+Patch56: 0001-ShellApp-Use-g_signal_connect_object-for-window-sign.patch
+
+# Performance backports (#1766501)
+Patch57: shell-app-performance-backports.patch
 
 %define libcroco_version 0.6.8
 %define eds_version 3.17.2
@@ -67,7 +86,7 @@ Patch54: 0001-boxpointer-Ungrab-pointer-when-hiding.patch
 %define json_glib_version 0.13.2
 %define mutter_version 3.28.0
 %define polkit_version 0.100
-%define gsettings_desktop_schemas_version 3.21.3
+%define gsettings_desktop_schemas_version 3.28.0-3
 %define ibus_version 1.5.2
 %define gnome_bluetooth_version 1:3.9.0
 %define gstreamer_version 1.4.5
@@ -270,17 +289,57 @@ glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null 
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
-* Tue Dec 03 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.3-14
+* Tue Dec 03 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.3-24
 - Fix orphaned animation actors
-  Related: #1780030
+  Related: #1753799
 
-* Wed Oct 02 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-13
+* Thu Nov 21 2019 Ray Strode <rstrode@redhat.coM> - 3.28.3-23
+- Fix "Not Listed?" entry to shows characters instead of bullets
+  Resolves: #1772896
+
+* Wed Nov 20 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.3-22
+- Fix partial lock screen bypass
+  Resolves: #1669393
+
+* Wed Oct 30 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-21
+- Add missing comma neglected in last build
+  Related: #1766501
+
+* Tue Oct 29 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-20
+- Performance backports
+  Resolves: #1766501
+
+* Fri Oct 25 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-19
+- Fix crash when window removed
+  Resolves: #1752547
+
+* Wed Oct 02 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-18
 - Change method for handling rapid mouse input better
-  Resolves: #1756263
+  Resolves: #1657887
 
-* Fri Sep 27 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-12
+* Fri Sep 27 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-17
 - Handle rapid mouse input better
-  Resolves: #1756263
+  Resolves: #1657887
+
+* Fri Sep 06 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.3-16
+- Support horizontal workspace layouts
+  Related: #1720286
+
+* Thu Sep 05 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-15
+- Backport window management crash fix
+  Resolves: #1743913
+
+* Wed Aug 21 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.3-14
+- Warn when running as root or without GDM
+  Related: #1539772
+
+* Wed Aug 21 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-13
+- Add support for lockdown of settings
+  Resolves: #1506370
+
+* Tue Aug 13 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-12
+- Fix a few logic errors in object manager code
+  Related: #1583836
 
 * Fri May 24 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.3-11
 - Fix unresponsive-app dialog blocking other windows

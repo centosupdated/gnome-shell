@@ -1,0 +1,82 @@
+From f2dcbde5caab969c06940cf11e47f912b433ecbd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
+Date: Tue, 29 Jan 2019 23:55:05 +0100
+Subject: [PATCH 3/4] objectManager: Fix undefined variable
+
+Spotted by eslint.
+
+https://gitlab.gnome.org/GNOME/gnome-shell/merge_requests/375
+---
+ js/misc/objectManager.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/js/misc/objectManager.js b/js/misc/objectManager.js
+index 1442e3df8..a8567c19b 100644
+--- a/js/misc/objectManager.js
++++ b/js/misc/objectManager.js
+@@ -134,61 +134,61 @@ var ObjectManager = new Lang.Class({
+         if (!this._objects[objectPath])
+             return;
+ 
+         let proxy = this._objects[objectPath][interfaceName];
+ 
+         if (this._interfaces[interfaceName]) {
+             let index = this._interfaces[interfaceName].indexOf(proxy);
+ 
+             if (index >= 0)
+                 this._interfaces[interfaceName].splice(index, 1);
+ 
+             if (this._interfaces[interfaceName].length == 0)
+                 delete this._interfaces[interfaceName];
+         }
+ 
+         this.emit('interface-removed', interfaceName, proxy);
+ 
+         this._objects[objectPath][interfaceName] = null;
+ 
+         if (Object.keys(this._objects[objectPath]).length == 0) {
+             delete this._objects[objectPath];
+             this.emit('object-removed', objectPath);
+         }
+     },
+ 
+     _onManagerProxyLoaded(initable, result) {
+         let error = null;
+         try {
+             initable.init_finish(result);
+         } catch(e) {
+-            logError(e, 'could not initialize object manager for object ' + params.name);
++            logError(e, 'could not initialize object manager for object ' + this._serviceName);
+ 
+             this._tryToCompleteLoad();
+             return;
+         }
+ 
+         this._managerProxy.connectSignal('InterfacesAdded',
+                                          (objectManager, sender, [objectPath, interfaces]) => {
+                                              let interfaceNames = Object.keys(interfaces);
+                                              for (let i = 0; i < interfaceNames.length; i++)
+                                                  this._addInterface(objectPath, interfaceNames[i]);
+                                          });
+         this._managerProxy.connectSignal('InterfacesRemoved',
+                                          (objectManager, sender, [objectPath, interfaceNames]) => {
+                                              for (let i = 0; i < interfaceNames.length; i++)
+                                                  this._removeInterface(objectPath, interfaceNames[i]);
+                                          });
+ 
+         if (Object.keys(this._interfaceInfos).length == 0) {
+             this._tryToCompleteLoad();
+             return;
+         }
+ 
+         this._managerProxy.connect('notify::g-name-owner', () => {
+             if (this._managerProxy.g_name_owner)
+                 this._onNameAppeared();
+             else
+                 this._onNameVanished();
+         });
+ 
+         if (this._managerProxy.g_name_owner)
+-- 
+2.21.0
+
