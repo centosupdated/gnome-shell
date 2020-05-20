@@ -1,4 +1,4 @@
-From fa6756e4e3c6e921ec643d749a6973ad766af2d5 Mon Sep 17 00:00:00 2001
+From 9b861aa428c21c59e91d5b5a629a5308eb1d5246 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Wed, 21 Aug 2019 15:06:46 -0400
 Subject: [PATCH 3/3] shellEntry: Support lockdown of "Show Text" menu in
@@ -9,14 +9,14 @@ the password they're currently typing.
 
 This commit adds support for that kind of lockdown.
 ---
- js/ui/shellEntry.js | 32 ++++++++++++++++++++++++++------
- 1 file changed, 26 insertions(+), 6 deletions(-)
+ js/ui/shellEntry.js | 33 +++++++++++++++++++++++++++------
+ 1 file changed, 27 insertions(+), 6 deletions(-)
 
 diff --git a/js/ui/shellEntry.js b/js/ui/shellEntry.js
-index 5ce0a40a0..72e2fc33b 100644
+index 5ce0a40a0..f0ee1d9e0 100644
 --- a/js/ui/shellEntry.js
 +++ b/js/ui/shellEntry.js
-@@ -1,94 +1,114 @@
+@@ -1,94 +1,115 @@
  // -*- mode: js; js-indent-level: 4; indent-tabs-mode: nil -*-
  
  const Clutter = imports.gi.Clutter;
@@ -80,7 +80,8 @@ index 5ce0a40a0..72e2fc33b 100644
 +                this._passwordItem.destroy();
 +                this._passwordItem = null;
 +            }
-+            this._entry.clutter_text.set_password_char('\u25cf');
++            if (this.isPassword)
++                this._entry.clutter_text.set_password_char('\u25cf');
 +        } else if (this.isPassword && !passwordDisabled) {
 +            if (!this._passwordItem)
 +                this._makePasswordItem();

@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.28.3
-Release:        18%{?dist}
+Release:        25%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -36,6 +36,7 @@ Patch23: 0004-objectManager-Fix-index-mix-up.patch
 Patch24: 0001-shellEntry-Determine-if-password-entry-from-content-.patch
 Patch25: 0002-shellEntry-if-password-menu-item-a-label-when-it-s-c.patch
 Patch26: 0003-shellEntry-Support-lockdown-of-Show-Text-menu-in-pas.patch
+Patch27: fix-partial-lock-bypass.patch
 
 # Misc.
 Patch30: 0001-shellDBus-Add-a-DBus-method-to-load-a-single-extensi.patch
@@ -50,6 +51,7 @@ Patch39: 0001-appDisplay-Show-full-app-name-on-hover.patch
 Patch40: fix-close-dialog-annoyances.patch
 Patch41: startup-warnings.patch
 Patch42: horizontal-workspace-support.patch
+Patch43: 0001-windowManager-ensure-actor-resize-clone-dies-with-ac.patch
 
 # Backported from upstream
 Patch50: 0001-keyboard-Handle-no-window-case-in-FocusTracker.patch
@@ -67,6 +69,21 @@ Patch54: 0001-windowManager-listen-actively-to-windows-being-destr.patch
 
 # Handle rapid mouse input better (#1657887)
 Patch55: 0001-boxpointer-Ungrab-pointer-when-hiding.patch
+
+# Fix crash when window removed (#1752547)
+Patch56: 0001-ShellApp-Use-g_signal_connect_object-for-window-sign.patch
+
+# Performance backports (#1766501)
+Patch57: shell-app-performance-backports.patch
+
+# IO performance backports (#1824871)
+Patch58: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
+Patch59: 0002-environment-Fix-date-conversion.patch
+Patch60: 0003-shell-app-system-Monitor-for-icon-theme-changes.patch
+Patch61: 0004-global-force-fsync-to-worker-thread-when-saving-stat.patch
+Patch62: 0005-app-cache-add-ShellAppCache-for-GAppInfo-caching.patch
+Patch63: 0006-js-Always-use-AppSystem-to-lookup-apps.patch
+
 
 %define libcroco_version 0.6.8
 %define eds_version 3.17.2
@@ -281,6 +298,34 @@ glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null 
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Fri Apr 17 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.3-25
+- Improve performance under load
+  Resolves: #1824871
+
+* Tue Dec 03 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.3-24
+- Fix orphaned animation actors
+  Related: #1753799
+
+* Thu Nov 21 2019 Ray Strode <rstrode@redhat.coM> - 3.28.3-23
+- Fix "Not Listed?" entry to shows characters instead of bullets
+  Resolves: #1772896
+
+* Wed Nov 20 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.3-22
+- Fix partial lock screen bypass
+  Resolves: #1669393
+
+* Wed Oct 30 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-21
+- Add missing comma neglected in last build
+  Related: #1766501
+
+* Tue Oct 29 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-20
+- Performance backports
+  Resolves: #1766501
+
+* Fri Oct 25 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-19
+- Fix crash when window removed
+  Resolves: #1752547
+
 * Wed Oct 02 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-18
 - Change method for handling rapid mouse input better
   Resolves: #1657887
