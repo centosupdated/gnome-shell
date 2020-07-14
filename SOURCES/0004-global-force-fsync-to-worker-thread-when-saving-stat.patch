@@ -1,7 +1,7 @@
-From 10f1505f50274f2a954069aebe9b8c297d3d9fad Mon Sep 17 00:00:00 2001
+From 2a4f33df723d4b9ce68e5948b568a89675d37411 Mon Sep 17 00:00:00 2001
 From: Christian Hergert <chergert@redhat.com>
 Date: Wed, 26 Feb 2020 14:46:20 -0800
-Subject: [PATCH 4/7] global: force fsync() to worker thread when saving state
+Subject: [PATCH 4/6] global: force fsync() to worker thread when saving state
 
 The g_file_replace_contents_async() API can potentially call fsync() from
 the thread calling into it upon completion. This can have disasterous
@@ -120,5 +120,5 @@ index df84b6b0d..4b33778e0 100644
  
    g_object_unref (path);
 -- 
-2.26.0
+2.26.2
 

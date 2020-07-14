@@ -1,7 +1,7 @@
-From e143c1634a8542eabc6c6dc8cde9e844cc2cff30 Mon Sep 17 00:00:00 2001
+From 189add05c07fe9d9bed6c1399b30e51a4a934bd3 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Mon, 2 Mar 2020 13:46:04 +0100
-Subject: [PATCH 2/7] environment: Fix date conversion
+Subject: [PATCH 2/6] environment: Fix date conversion
 
 This is a regression from commit 06b690ff21204:
 
@@ -29,5 +29,5 @@ index f3f2d17c7..a9cc16dee 100644
              this.getDate(),
              this.getHours(),
 -- 
-2.26.0
+2.26.2
 

@@ -1,7 +1,7 @@
-From fd92f6c03dee2f00f022896bf7b2979659899c29 Mon Sep 17 00:00:00 2001
+From a3fc35a2b452855d004549afbec57d1b4f36c917 Mon Sep 17 00:00:00 2001
 From: Christian Hergert <chergert@redhat.com>
 Date: Thu, 27 Feb 2020 19:36:14 -0800
-Subject: [PATCH 5/7] app-cache: add ShellAppCache for GAppInfo caching
+Subject: [PATCH 5/6] app-cache: add ShellAppCache for GAppInfo caching
 
 This caches GAppInfo so that the compositor thread does not have to perform
 costly disk access to load them. Instead, they are loaded from a worker
@@ -626,7 +626,7 @@ index 127f29ef0..828fa726a 100644
 +  return shell_app_cache_get_all (shell_app_cache_get_default ());
  }
 diff --git a/src/shell-util.c b/src/shell-util.c
-index 9c25643c6..a727f418c 100644
+index fa3fc08c8..370784523 100644
 --- a/src/shell-util.c
 +++ b/src/shell-util.c
 @@ -16,6 +16,7 @@
@@ -637,9 +637,9 @@ index 9c25643c6..a727f418c 100644
  #include "shell-util.h"
  #include <glib/gi18n-lib.h>
  #include <gtk/gtk.h>
-@@ -583,3 +584,18 @@ shell_util_check_cloexec_fds (void)
-   fdwalk (check_cloexec, NULL);
-   g_info ("Open fd CLOEXEC check complete");
+@@ -639,3 +640,18 @@ shell_util_has_x11_display_extension (MetaDisplay *display,
+   xdisplay = meta_x11_display_get_xdisplay (x11_display);
+   return XQueryExtension (xdisplay, extension, &op, &event, &error);
  }
 +
 +/**
@@ -657,12 +657,12 @@ index 9c25643c6..a727f418c 100644
 +  return shell_app_cache_translate_folder (shell_app_cache_get_default (), name);
 +}
 diff --git a/src/shell-util.h b/src/shell-util.h
-index 049c3fe18..27ff2aeb7 100644
+index 02b8404e9..843a1253d 100644
 --- a/src/shell-util.h
 +++ b/src/shell-util.h
-@@ -57,6 +57,8 @@ cairo_surface_t * shell_util_composite_capture_images (ClutterCapture  *captures
- 
- void shell_util_check_cloexec_fds (void);
+@@ -62,6 +62,8 @@ void shell_util_check_cloexec_fds (void);
+ gboolean shell_util_has_x11_display_extension (MetaDisplay *display,
+                                                const char  *extension);
  
 +char *shell_util_get_translated_folder_name (const char *name);
 +
@@ -670,5 +670,5 @@ index 049c3fe18..27ff2aeb7 100644
  
  #endif /* __SHELL_UTIL_H__ */
 -- 
-2.26.0
+2.26.2
 

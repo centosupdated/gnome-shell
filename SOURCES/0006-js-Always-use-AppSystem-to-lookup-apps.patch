@@ -1,7 +1,7 @@
-From 8de865ada7510b9ad2f036565f12d0fedaca1248 Mon Sep 17 00:00:00 2001
+From a0df79f8de4c13c36ed3b22cfdbb78e324424ef1 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Sat, 14 Mar 2020 14:45:42 +0100
-Subject: [PATCH 6/7] js: Always use AppSystem to lookup apps
+Subject: [PATCH 6/6] js: Always use AppSystem to lookup apps
 
 There is no good reason for bypassing the application cache in
 AppSystem and loading .desktop files again.
@@ -62,5 +62,5 @@ index cd3e879c4..3ae2e44f8 100644
  
      setDate(date) {
 -- 
-2.26.0
+2.26.2
 

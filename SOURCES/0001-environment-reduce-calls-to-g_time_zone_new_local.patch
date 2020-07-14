@@ -1,7 +1,7 @@
-From 921681a36075b7017224c16453f26ac4246970db Mon Sep 17 00:00:00 2001
+From f03c6a870820543901331d1920b7b3e423813d2c Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Thu, 27 Feb 2020 13:46:44 -0800
-Subject: [PATCH 1/7] environment: reduce calls to g_time_zone_new_local()
+Subject: [PATCH 1/6] environment: reduce calls to g_time_zone_new_local()
 
 Creating a new GTimeZone for the local timezone can be quite expensive if
 done repeatedly. It requires an open(), mmap(), and parsing of
@@ -61,5 +61,5 @@ index e22ec7402..f3f2d17c7 100644
  
      let slowdownEnv = GLib.getenv('GNOME_SHELL_SLOWDOWN_FACTOR');
 -- 
-2.26.0
+2.26.2
 

@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        16%{?dist}
+Release:        19%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -44,9 +44,12 @@ Patch46: 0001-a11y-Change-HC-icon-theme-first.patch
 Patch47: perf-tool-wayland.patch
 Patch48: 0001-padOsd-Re-query-action-labels-after-mode-switches.patch
 Patch49: 0001-Do-not-change-Wacom-LEDs-through-g-s-d.patch
+Patch50: 0001-st-texture-cache-Cancel-pending-requests-on-icon-the.patch
+Patch51: introspect-backports.patch
 
 # Backport JS invalid access warnings (#1651894, #1663171, #1642482, #1637622)
 Patch54: fix-invalid-access-warnings.patch
+Patch55: more-spurious-allocation-warnings.patch
 
 # Backport performance fixes under load (#1820760)
 Patch60: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
@@ -235,6 +238,24 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Mon Jun 15 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-19
+- Fix last backport
+  Resolves: #1847051
+
+* Sun Jun 14 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-18
+- Fix more spurious allocation warnings
+  Resolves: #1715845
+
+* Fri May 22 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-17
+- Really allow using perf-tool on wayland
+  Resolves: #1652178
+- Fix timed login without user list
+  Resolves: #1668895
+- Fix HighContrast/symbolic icon mixup
+  Resolves: #1794045
+- Backport introspect API changes
+  Resolves: #1837413
+
 * Fri Apr 17 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-16
 - Drop bad upstream patch
   Resolves: #1820760

@@ -1,7 +1,7 @@
-From 4daf9699837bf207c7461240bbd316b32bd46a21 Mon Sep 17 00:00:00 2001
+From c9277326055c96185a80b68d4228eee360bb0e7c Mon Sep 17 00:00:00 2001
 From: Georges Basile Stavracas Neto <georges.stavracas@gmail.com>
 Date: Thu, 1 Aug 2019 20:58:20 -0300
-Subject: [PATCH 3/7] shell/app-system: Monitor for icon theme changes
+Subject: [PATCH 3/6] shell/app-system: Monitor for icon theme changes
 
 Whenever an app is installed, the usual routine is
 to run 'gtk-update-icon-cache' after installing all
@@ -121,10 +121,10 @@ index f632cbe54..127f29ef0 100644
    G_OBJECT_CLASS (shell_app_system_parent_class)->finalize (object);
  }
 diff --git a/src/st/st-texture-cache.c b/src/st/st-texture-cache.c
-index 40a11dd6d..35e9d036f 100644
+index c1331747f..4d0d617c4 100644
 --- a/src/st/st-texture-cache.c
 +++ b/src/st/st-texture-cache.c
-@@ -1551,3 +1551,11 @@ st_texture_cache_get_default (void)
+@@ -1554,3 +1554,11 @@ st_texture_cache_get_default (void)
      instance = g_object_new (ST_TYPE_TEXTURE_CACHE, NULL);
    return instance;
  }
@@ -137,10 +137,10 @@ index 40a11dd6d..35e9d036f 100644
 +  return gtk_icon_theme_rescan_if_needed (priv->icon_theme);
 +}
 diff --git a/src/st/st-texture-cache.h b/src/st/st-texture-cache.h
-index 9079d1fda..84742be46 100644
+index 11d1c4e64..a99316da8 100644
 --- a/src/st/st-texture-cache.h
 +++ b/src/st/st-texture-cache.h
-@@ -114,4 +114,6 @@ CoglTexture * st_texture_cache_load (StTextureCache       *cache,
+@@ -113,4 +113,6 @@ CoglTexture * st_texture_cache_load (StTextureCache       *cache,
                                       void                 *data,
                                       GError              **error);
  
@@ -148,5 +148,5 @@ index 9079d1fda..84742be46 100644
 +
  #endif /* __ST_TEXTURE_CACHE_H__ */
 -- 
-2.26.0
+2.26.2
 
