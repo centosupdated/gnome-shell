@@ -1,4 +1,4 @@
-From de891fadb0b40a9b6e84131b82086e42d86992a1 Mon Sep 17 00:00:00 2001
+From 3252f05b8745a5d3118986474793fe3ecc2b041c Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 19 Apr 2016 13:12:46 -0400
 Subject: [PATCH] loginDialog: allow timed login with disabled user list
@@ -13,8 +13,8 @@ auth prompt, in that scenario.
 ---
  data/theme/gnome-shell-sass/_common.scss |  4 +++
  js/gdm/authPrompt.js                     | 41 +++++++++++++++++++++++-
- js/gdm/loginDialog.js                    | 23 ++++++++++++-
- 3 files changed, 66 insertions(+), 2 deletions(-)
+ js/gdm/loginDialog.js                    | 25 +++++++++++++--
+ 3 files changed, 67 insertions(+), 3 deletions(-)
 
 diff --git a/data/theme/gnome-shell-sass/_common.scss b/data/theme/gnome-shell-sass/_common.scss
 index a6357baad..c2df28279 100644
@@ -97,7 +97,7 @@ index 27eb31a89..cf77b3f26 100644
          if (this._preemptiveAnswerWatchId) {
              this._idleMonitor.remove_watch(this._preemptiveAnswerWatchId);
 diff --git a/js/gdm/loginDialog.js b/js/gdm/loginDialog.js
-index 6c4d1357d..9aaa013d8 100644
+index 6c4d1357d..b4df6e959 100644
 --- a/js/gdm/loginDialog.js
 +++ b/js/gdm/loginDialog.js
 @@ -734,6 +734,9 @@ var LoginDialog = GObject.registerClass({
@@ -110,7 +110,7 @@ index 6c4d1357d..9aaa013d8 100644
          }
      }
  
-@@ -1020,9 +1023,21 @@ var LoginDialog = GObject.registerClass({
+@@ -1020,16 +1023,31 @@ var LoginDialog = GObject.registerClass({
          let loginItem = null;
          let animationTime;
  
@@ -125,15 +125,16 @@ index 6c4d1357d..9aaa013d8 100644
 +                     },
  
                       () => {
+-                         loginItem = this._userList.getItemFromUserName(userName);
 +                         this._timedLoginUserListHold = null;
 +
-+                         if (this._disableUserList)
-+                             return;
 +
-                          loginItem = this._userList.getItemFromUserName(userName);
++                         loginItem = this._disableUserList
++                            ? this._authPrompt
++                            : this._userList.getItemFromUserName(userName);
  
                           // If there is an animation running on the item, reset it.
-@@ -1030,6 +1045,9 @@ var LoginDialog = GObject.registerClass({
+                          loginItem.hideTimedLoginIndicator();
                       },
  
                       () => {
@@ -154,5 +155,5 @@ index 6c4d1357d..9aaa013d8 100644
                           if (delay > _TIMED_LOGIN_IDLE_THRESHOLD &&
                               this._authPrompt.actor.visible)
 -- 
-2.21.0
+2.26.2
 
