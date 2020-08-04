@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        19%{?dist}
+Release:        20%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -46,6 +46,7 @@ Patch48: 0001-padOsd-Re-query-action-labels-after-mode-switches.patch
 Patch49: 0001-Do-not-change-Wacom-LEDs-through-g-s-d.patch
 Patch50: 0001-st-texture-cache-Cancel-pending-requests-on-icon-the.patch
 Patch51: introspect-backports.patch
+Patch52: 0001-popupMenu-Handle-keypress-if-numlock-is-enabled.patch
 
 # Backport JS invalid access warnings (#1651894, #1663171, #1642482, #1637622)
 Patch54: fix-invalid-access-warnings.patch
@@ -238,6 +239,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Thu Jul 30 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-20
+- Fix popupMenu keynav when NumLock is active
+  Resolves: #1840080
+
 * Mon Jun 15 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-19
 - Fix last backport
   Resolves: #1847051
