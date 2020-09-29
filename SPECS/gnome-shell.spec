@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.28.3
-Release:        24%{?dist}
+Release:        30%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -37,6 +37,7 @@ Patch24: 0001-shellEntry-Determine-if-password-entry-from-content-.patch
 Patch25: 0002-shellEntry-if-password-menu-item-a-label-when-it-s-c.patch
 Patch26: 0003-shellEntry-Support-lockdown-of-Show-Text-menu-in-pas.patch
 Patch27: fix-partial-lock-bypass.patch
+Patch28: 0001-screenShield-Wake-up-on-deactivate.patch
 
 # Misc.
 Patch30: 0001-shellDBus-Add-a-DBus-method-to-load-a-single-extensi.patch
@@ -52,6 +53,8 @@ Patch40: fix-close-dialog-annoyances.patch
 Patch41: startup-warnings.patch
 Patch42: horizontal-workspace-support.patch
 Patch43: 0001-windowManager-ensure-actor-resize-clone-dies-with-ac.patch
+Patch44: 0001-keyboard-Do-not-call-KeyboardManager.holdKeyboard-wi.patch
+Patch45: fix-some-js-warnings.patch
 
 # Backported from upstream
 Patch50: 0001-keyboard-Handle-no-window-case-in-FocusTracker.patch
@@ -75,6 +78,17 @@ Patch56: 0001-ShellApp-Use-g_signal_connect_object-for-window-sign.patch
 
 # Performance backports (#1766501)
 Patch57: shell-app-performance-backports.patch
+
+# IO performance backports (#1824871)
+Patch58: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
+Patch59: 0002-environment-Fix-date-conversion.patch
+Patch60: 0003-shell-app-system-Monitor-for-icon-theme-changes.patch
+Patch61: 0004-global-force-fsync-to-worker-thread-when-saving-stat.patch
+Patch62: 0005-app-cache-add-ShellAppCache-for-GAppInfo-caching.patch
+Patch63: 0006-js-Always-use-AppSystem-to-lookup-apps.patch
+
+Patch64: 0001-keyboard-defer-position-changed-till-we-have-a-rect.patch
+
 
 %define libcroco_version 0.6.8
 %define eds_version 3.17.2
@@ -289,6 +303,30 @@ glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null 
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Tue Jun 30 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.3-30
+- Wake up lock screen when deactivated programmatically
+  Resolves: #1850201
+
+* Mon Jun 22 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.3-29
+- Squash more JS warnings
+  Related: #1751121
+
+* Sun Jun 14 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.3-28
+- Fix some (harmless but annoying) JS warnings
+  Related: #1751121
+
+* Wed May 27 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.3-27
+- Avoid warning on early signal emission
+  Resolves: #1735700
+
+* Wed Apr 22 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.3-26
+- Fix IM set-content-type handling
+  Resolves: #1771841
+
+* Fri Apr 17 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.3-25
+- Improve performance under load
+  Resolves: #1824871
+
 * Tue Dec 03 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.3-24
 - Fix orphaned animation actors
   Related: #1753799

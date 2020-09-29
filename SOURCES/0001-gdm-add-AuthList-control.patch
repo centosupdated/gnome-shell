@@ -1,4 +1,4 @@
-From fd39875612bb6895e820924608c7a9719a9d326e Mon Sep 17 00:00:00 2001
+From 2a2bc9573f2102676f75b6c644402b7dce965af3 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 18 Jul 2017 12:58:14 -0400
 Subject: [PATCH] gdm: add AuthList control
@@ -21,7 +21,7 @@ a label heading.
 
 diff --git a/js/gdm/authList.js b/js/gdm/authList.js
 new file mode 100644
-index 000000000..fc1c3d6e4
+index 000000000..605a3d21e
 --- /dev/null
 +++ b/js/gdm/authList.js
 @@ -0,0 +1,195 @@
@@ -100,7 +100,7 @@ index 000000000..fc1c3d6e4
 +});
 +Signals.addSignalMethods(AuthListItem.prototype);
 +
-+const AuthList = new Lang.Class({
++var AuthList = new Lang.Class({
 +    Name: 'AuthList',
 +
 +    _init() {
@@ -233,5 +233,5 @@ index 883b62d66..58035d303 100644
      <file>gdm/batch.js</file>
      <file>gdm/fingerprint.js</file>
 -- 
-2.17.1
+2.26.2
 
