@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        20%{?dist}
+Release:        21%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -239,6 +239,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Thu Oct 01 2020 Michael Catanzaro <mcatanzaro@redhat.com> - 3.32.2-21
+- Fix JS warning in AuthList downstream patch
+  Resolves: #1860946
+
 * Thu Jul 30 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-20
 - Fix popupMenu keynav when NumLock is active
   Resolves: #1840080
