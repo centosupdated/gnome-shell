@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        14%{?dist}
+Release:        20%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -44,9 +44,21 @@ Patch46: 0001-a11y-Change-HC-icon-theme-first.patch
 Patch47: perf-tool-wayland.patch
 Patch48: 0001-padOsd-Re-query-action-labels-after-mode-switches.patch
 Patch49: 0001-Do-not-change-Wacom-LEDs-through-g-s-d.patch
+Patch50: 0001-st-texture-cache-Cancel-pending-requests-on-icon-the.patch
+Patch51: introspect-backports.patch
+Patch52: 0001-popupMenu-Handle-keypress-if-numlock-is-enabled.patch
 
 # Backport JS invalid access warnings (#1651894, #1663171, #1642482, #1637622)
 Patch54: fix-invalid-access-warnings.patch
+Patch55: more-spurious-allocation-warnings.patch
+
+# Backport performance fixes under load (#1820760)
+Patch60: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
+Patch61: 0002-environment-Fix-date-conversion.patch
+Patch62: 0003-shell-app-system-Monitor-for-icon-theme-changes.patch
+Patch63: 0004-global-force-fsync-to-worker-thread-when-saving-stat.patch
+Patch64: 0005-app-cache-add-ShellAppCache-for-GAppInfo-caching.patch
+Patch65: 0006-js-Always-use-AppSystem-to-lookup-apps.patch
 
 # suspend/resume fix on nvidia (#1663440)
 Patch10001: 0001-background-refresh-after-suspend-on-wayland.patch
@@ -227,6 +239,36 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Thu Jul 30 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-20
+- Fix popupMenu keynav when NumLock is active
+  Resolves: #1840080
+
+* Mon Jun 15 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-19
+- Fix last backport
+  Resolves: #1847051
+
+* Sun Jun 14 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-18
+- Fix more spurious allocation warnings
+  Resolves: #1715845
+
+* Fri May 22 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-17
+- Really allow using perf-tool on wayland
+  Resolves: #1652178
+- Fix timed login without user list
+  Resolves: #1668895
+- Fix HighContrast/symbolic icon mixup
+  Resolves: #1794045
+- Backport introspect API changes
+  Resolves: #1837413
+
+* Fri Apr 17 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-16
+- Drop bad upstream patch
+  Resolves: #1820760
+
+* Wed Apr 08 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-15
+- Improve performance under load
+  Resolves: #1820760
+
 * Wed Mar 04 2020 Carlos Garnacho <cgarnach@redhat.com> - 3.32.2-14
 - Do not set Wacom LEDs through gnome-settings-daemon, rely on kernel driver
   Resolves: #1687979
