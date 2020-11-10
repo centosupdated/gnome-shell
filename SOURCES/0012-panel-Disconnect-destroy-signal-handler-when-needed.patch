@@ -1,0 +1,107 @@
+From 11ab824716d561e77e0de7edd24d1146c66e5fd0 Mon Sep 17 00:00:00 2001
+From: Ray Strode <rstrode@redhat.com>
+Date: Tue, 6 Oct 2020 10:29:00 -0400
+Subject: [PATCH 12/13] panel: Disconnect destroy signal handler when needed
+
+The panel corners try to match their style to the buttons closest
+to them. In order to make sure the corner styles stay in sync with
+their neighboring buttons, they connect to the style-changed signals
+of the buttons.
+
+In order to make sure the style-changed signal handler isn't leaked,
+it gets disconnected when the button is destroyed.
+
+Unfortunately, the destroy signal handler connection itself gets leaked!
+
+This commit ensures the destroy signal handler gets disconnected any
+time the neighboring button is re-determined.
+---
+ js/ui/panel.js | 14 ++++++++++----
+ 1 file changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/js/ui/panel.js b/js/ui/panel.js
+index 55111c50c..2ac588697 100644
+--- a/js/ui/panel.js
++++ b/js/ui/panel.js
+@@ -545,68 +545,74 @@ var PanelCorner = new Lang.Class({
+         }
+         if (index == children.length)
+             return null;
+ 
+         if (!(children[index].has_style_class_name('panel-menu')) &&
+             !(children[index].has_style_class_name('panel-button')))
+             return this._findLeftmostButton(children[index]);
+ 
+         return children[index];
+     },
+ 
+     setStyleParent(box) {
+         let side = this._side;
+ 
+         let rtlAwareContainer = box instanceof St.BoxLayout;
+         if (rtlAwareContainer &&
+             box.get_text_direction() == Clutter.TextDirection.RTL) {
+             if (this._side == St.Side.LEFT)
+                 side = St.Side.RIGHT;
+             else if (this._side == St.Side.RIGHT)
+                 side = St.Side.LEFT;
+         }
+ 
+         let button;
+         if (side == St.Side.LEFT)
+             button = this._findLeftmostButton(box);
+         else if (side == St.Side.RIGHT)
+             button = this._findRightmostButton(box);
+ 
+         if (button) {
+-            if (this._button && this._buttonStyleChangedSignalId) {
+-                this._button.disconnect(this._buttonStyleChangedSignalId);
+-                this._button.style = null;
++            if (this._button) {
++                if (this._buttonStyleChangedSignalId) {
++                    this._button.disconnect(this._buttonStyleChangedSignalId);
++                    this._button.style = null;
++                }
++
++                if (this._buttonDestroySignalId) {
++                    this._button.disconnect(this._buttonDestroySignalId);
++                }
+             }
+ 
+             this._button = button;
+ 
+-            button.connect('destroy', () => {
++            this._buttonDestroySignalId = button.connect('destroy', () => {
+                 if (this._button == button) {
+                     this._button = null;
+                     this._buttonStyleChangedSignalId = 0;
+                 }
+             });
+ 
+             // Synchronize the locate button's pseudo classes with this corner
+             this._buttonStyleChangedSignalId = button.connect('style-changed',
+                 actor => {
+                     let pseudoClass = button.get_style_pseudo_class();
+                     this.actor.set_style_pseudo_class(pseudoClass);
+                 });
+ 
+             // The corner doesn't support theme transitions, so override
+             // the .panel-button default
+             button.style = 'transition-duration: 0ms';
+         }
+     },
+ 
+     _repaint() {
+         let node = this.actor.get_theme_node();
+ 
+         let cornerRadius = node.get_length("-panel-corner-radius");
+         let borderWidth = node.get_length('-panel-corner-border-width');
+ 
+         let backgroundColor = node.get_color('-panel-corner-background-color');
+         let borderColor = node.get_color('-panel-corner-border-color');
+ 
+         let overlap = borderColor.alpha != 0;
+         let offsetY = overlap ? 0 : borderWidth;
+-- 
+2.25.1
+

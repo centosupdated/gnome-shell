@@ -1,0 +1,95 @@
+From 30ea97f87e868e30743a955edc7a95fdb2a0d440 Mon Sep 17 00:00:00 2001
+From: Ray Strode <rstrode@redhat.com>
+Date: Tue, 29 Sep 2020 15:50:10 -0400
+Subject: [PATCH 2/6] workspacesView: Ignore parent-set signal if no new parent
+
+The WorkspacesDisplay object uses the parent-set signal to watch
+when it gets added to its parent.
+
+The parent-set signal is also emitted, though, when it's unparented.
+When that happens deferred work gets set up to be run after the
+actor is freed.
+
+This commit ensures the deferred work only gets set up in the case their
+is a parent.
+---
+ js/ui/workspacesView.js | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/js/ui/workspacesView.js b/js/ui/workspacesView.js
+index 5dea68f5d..f03ff6f62 100644
+--- a/js/ui/workspacesView.js
++++ b/js/ui/workspacesView.js
+@@ -628,60 +628,69 @@ var WorkspacesDisplay = new Lang.Class({
+             if (!adjustment)
+                 continue;
+ 
+             // the adjustments work in terms of workspaces, so the
+             // values map directly
+             adjustment.value = this._scrollAdjustment.value;
+         }
+     },
+ 
+     _getMonitorIndexForEvent(event) {
+         let [x, y] = event.get_coords();
+         let rect = new Meta.Rectangle({ x: x, y: y, width: 1, height: 1 });
+         return global.screen.get_monitor_index_for_rect(rect);
+     },
+ 
+     _getPrimaryView() {
+         if (!this._workspacesViews.length)
+             return null;
+         return this._workspacesViews[this._primaryIndex];
+     },
+ 
+     activeWorkspaceHasMaximizedWindows() {
+         return this._getPrimaryView().getActiveWorkspace().hasMaximizedWindows();
+     },
+ 
+     _parentSet(actor, oldParent) {
+         if (oldParent && this._notifyOpacityId)
+             oldParent.disconnect(this._notifyOpacityId);
+         this._notifyOpacityId = 0;
+ 
++        let newParent = this.actor.get_parent();
++        if (!newParent) {
++            if (this._parentSetLater) {
++                Meta.later_remove(this._parentSetLater);
++                this._parentSetLater = 0;
++            }
++            return;
++        }
++
+         if (this._parentSetLater)
+             return;
+ 
+         this._parentSetLater = Meta.later_add(Meta.LaterType.BEFORE_REDRAW, () => {
+             this._parentSetLater = 0;
+             let newParent = this.actor.get_parent();
+             if (!newParent)
+                 return;
+ 
+             // This is kinda hackish - we want the primary view to
+             // appear as parent of this.actor, though in reality it
+             // is added directly to Main.layoutManager.overviewGroup
+             this._notifyOpacityId = newParent.connect('notify::opacity', () => {
+                 let opacity = this.actor.get_parent().opacity;
+                 let primaryView = this._getPrimaryView();
+                 if (!primaryView)
+                     return;
+                 primaryView.actor.opacity = opacity;
+                 primaryView.actor.visible = opacity != 0;
+             });
+         });
+     },
+ 
+     // This geometry should always be the fullest geometry
+     // the workspaces switcher can ever be allocated, as if
+     // the sliding controls were never slid in at all.
+     setWorkspacesFullGeometry(geom) {
+         this._fullGeometry = geom;
+         this._updateWorkspacesFullGeometry();
+     },
+-- 
+2.26.2
+

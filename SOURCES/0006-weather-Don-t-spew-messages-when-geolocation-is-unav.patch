@@ -1,0 +1,94 @@
+From 4a8db73a2205585b2970da6af2e3fb52e82155a1 Mon Sep 17 00:00:00 2001
+From: Ray Strode <rstrode@redhat.com>
+Date: Wed, 14 Oct 2020 15:40:05 -0400
+Subject: [PATCH 6/6] weather: Don't spew messages when geolocation is
+ unavailable
+
+It's not a requirement that the xdg portal is installed, so we
+shouldn't log an error when it's not.
+
+Furthermore, we shouldn't log an error when geolocation is disabled
+in settings.
+
+This commit mutes the log spew.
+---
+ js/misc/weather.js | 8 --------
+ 1 file changed, 8 deletions(-)
+
+diff --git a/js/misc/weather.js b/js/misc/weather.js
+index 398f1fd..3086188 100644
+--- a/js/misc/weather.js
++++ b/js/misc/weather.js
+@@ -4,69 +4,61 @@ const Geoclue = imports.gi.Geoclue;
+ const Gio = imports.gi.Gio;
+ const GLib = imports.gi.GLib;
+ const GWeather = imports.gi.GWeather;
+ const Lang = imports.lang;
+ const Signals = imports.signals;
+ 
+ const PermissionStore = imports.misc.permissionStore;
+ const Util = imports.misc.util;
+ 
+ // Minimum time between updates to show loading indication
+ var UPDATE_THRESHOLD = 10 * GLib.TIME_SPAN_MINUTE;
+ 
+ var WeatherClient = new Lang.Class({
+     Name: 'WeatherClient',
+ 
+     _init() {
+         this._loading = false;
+         this._locationValid = false;
+         this._lastUpdate = GLib.DateTime.new_from_unix_local(0);
+ 
+         this._autoLocationRequested = false;
+         this._mostRecentLocation = null;
+ 
+         this._gclueService = null;
+         this._gclueStarted = false;
+         this._gclueStarting = false;
+         this._gclueLocationChangedId = 0;
+ 
+         this._weatherAuthorized = false;
+         this._permStore = new PermissionStore.PermissionStore((proxy, error) => {
+-            if (error) {
+-                log('Failed to connect to permissionStore: ' + error.message);
+-                return;
+-            }
+-
+             this._permStore.LookupRemote('gnome', 'geolocation', (res, error) => {
+-                if (error)
+-                    log('Error looking up permission: ' + error.message);
+-
+                 let [perms, data] = error ? [{}, null] : res;
+                 let  params = ['gnome', 'geolocation', false, data, perms];
+                 this._onPermStoreChanged(this._permStore, '', params);
+             });
+         });
+         this._permStore.connectSignal('Changed',
+                                       this._onPermStoreChanged.bind(this));
+ 
+         this._locationSettings = new Gio.Settings({ schema_id: 'org.gnome.system.location' });
+         this._locationSettings.connect('changed::enabled',
+                                        this._updateAutoLocation.bind(this));
+ 
+         this._world = GWeather.Location.get_world();
+ 
+         this._providers = GWeather.Provider.METAR |
+                           GWeather.Provider.YR_NO |
+                           GWeather.Provider.OWM;
+ 
+         this._weatherInfo = new GWeather.Info({ enabled_providers: 0 });
+         this._weatherInfo.connect_after('updated', () => {
+             this._lastUpdate = GLib.DateTime.new_now_local();
+             this.emit('changed');
+         });
+ 
+         this._weatherAppMon = new Util.AppSettingsMonitor('org.gnome.Weather.Application.desktop',
+                                                           'org.gnome.Weather.Application');
+         this._weatherAppMon.connect('available-changed', () => { this.emit('changed'); });
+         this._weatherAppMon.watchSetting('automatic-location',
+                                          this._onAutomaticLocationChanged.bind(this));
+         this._weatherAppMon.watchSetting('locations',
+-- 
+1.8.3.1
+

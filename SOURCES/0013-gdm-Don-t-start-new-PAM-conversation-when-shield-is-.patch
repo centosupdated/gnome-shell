@@ -1,0 +1,281 @@
+From c7da0dc91e8301000711e94dffd4d51c42ece5ca Mon Sep 17 00:00:00 2001
+From: rpm-build <rpm-build>
+Date: Wed, 14 Oct 2020 13:08:01 -0400
+Subject: [PATCH 13/13] gdm: Don't start new PAM conversation when shield is
+ down
+
+At the moment, the auth prompt cancel function just calls
+reset, which leads to new authentication conversations getting started.
+
+This commit makes cancel end the current conversations without starting
+new ones.
+---
+ js/gdm/authPrompt.js  | 15 ++++++++++-----
+ js/gdm/loginDialog.js |  5 +++++
+ 2 files changed, 15 insertions(+), 5 deletions(-)
+
+diff --git a/js/gdm/authPrompt.js b/js/gdm/authPrompt.js
+index 15d3273fa..744e6488c 100644
+--- a/js/gdm/authPrompt.js
++++ b/js/gdm/authPrompt.js
+@@ -551,80 +551,85 @@ var AuthPrompt = new Lang.Class({
+         this.setUser(null);
+ 
+         this.updateSensitivity(true);
+         this._entry.set_text('');
+     },
+ 
+     setUser(user) {
+         let oldChild = this._userWell.get_child();
+         if (oldChild)
+             oldChild.destroy();
+ 
+         if (user) {
+             let userWidget = new UserWidget.UserWidget(user);
+             this._userWell.set_child(userWidget.actor);
+         }
+     },
+ 
+     _onUserStoppedTypePreemptiveAnswer() {
+         if (!this._preemptiveAnswerWatchId ||
+             this._preemptiveAnswer ||
+             this._queryingService)
+             return;
+ 
+         this._idleMonitor.remove_watch(this._preemptiveAnswerWatchId);
+         this._preemptiveAnswerWatchId = 0;
+ 
+         this._entry.text = '';
+         this.updateSensitivity(false);
+     },
+ 
+-    reset() {
+-        let oldStatus = this.verificationStatus;
++    _endActiveRequest() {
+         this.verificationStatus = AuthPromptStatus.NOT_VERIFYING;
+         this.cancelButton.reactive = true;
+         this.nextButton.label = _("Next");
+ 
+         if (this._preemptiveAnswerWatchId) {
+             this._idleMonitor.remove_watch(this._preemptiveAnswerWatchId);
++            this._preemptiveAnswerWatchId = 0;
+         }
+-        this._preemptiveAnswerWatchId = this._idleMonitor.add_idle_watch (500,
+-                                                                          this._onUserStoppedTypePreemptiveAnswer.bind(this));
+ 
+         if (this._userVerifier)
+             this._userVerifier.cancel();
+ 
+         this._queryingService = null;
+         this.clear();
+         this._message.opacity = 0;
+         this.setUser(null);
+         this.stopSpinning();
++    },
++
++    reset() {
++        let oldStatus = this.verificationStatus;
++        this._endActiveRequest();
++        this._preemptiveAnswerWatchId = this._idleMonitor.add_idle_watch (500,
++                                                                          this._onUserStoppedTypePreemptiveAnswer.bind(this));
+ 
+         if (oldStatus == AuthPromptStatus.VERIFICATION_FAILED)
+             this.emit('failed');
+ 
+         let beginRequestType;
+ 
+         if (this._mode == AuthPromptMode.UNLOCK_ONLY) {
+             // The user is constant at the unlock screen, so it will immediately
+             // respond to the request with the username
+             beginRequestType = BeginRequestType.PROVIDE_USERNAME;
+         } else if (this._userVerifier.serviceIsForeground(GdmUtil.OVIRT_SERVICE_NAME) ||
+                    this._userVerifier.serviceIsForeground(GdmUtil.SMARTCARD_SERVICE_NAME)) {
+             // We don't need to know the username if the user preempted the login screen
+             // with a smartcard or with preauthenticated oVirt credentials
+             beginRequestType = BeginRequestType.DONT_PROVIDE_USERNAME;
+         } else {
+             // In all other cases, we should get the username up front.
+             beginRequestType = BeginRequestType.PROVIDE_USERNAME;
+         }
+ 
+         this.emit('reset', beginRequestType);
+     },
+ 
+     addCharacter(unichar) {
+         if (!this._entry.visible)
+             return;
+ 
+         this._entry.grab_key_focus();
+         this._entry.clutter_text.insert_unichar(unichar);
+     },
+@@ -634,35 +639,35 @@ var AuthPrompt = new Lang.Class({
+                                         hold: null });
+ 
+         this.updateSensitivity(false);
+ 
+         let hold = params.hold;
+         if (!hold)
+             hold = new Batch.Hold();
+ 
+         this._userVerifier.begin(params.userName, hold);
+         this.verificationStatus = AuthPromptStatus.VERIFYING;
+     },
+ 
+     finish(onComplete) {
+         if (!this._userVerifier.hasPendingMessages) {
+             this._userVerifier.clear();
+             onComplete();
+             return;
+         }
+ 
+         let signalId = this._userVerifier.connect('no-more-messages', () => {
+             this._userVerifier.disconnect(signalId);
+             this._userVerifier.clear();
+             onComplete();
+         });
+     },
+ 
+     cancel() {
+         if (this.verificationStatus == AuthPromptStatus.VERIFICATION_SUCCEEDED) {
+             return;
+         }
+-        this.reset();
++        this._endActiveRequest();
+         this.emit('cancelled');
+     }
+ });
+ Signals.addSignalMethods(AuthPrompt.prototype);
+diff --git a/js/gdm/loginDialog.js b/js/gdm/loginDialog.js
+index 06122eaa6..37e335e16 100644
+--- a/js/gdm/loginDialog.js
++++ b/js/gdm/loginDialog.js
+@@ -428,60 +428,61 @@ var LoginDialog = new Lang.Class({
+ 
+         this._settings.connect('changed::' + GdmUtil.BANNER_MESSAGE_KEY,
+                                this._updateBanner.bind(this));
+         this._settings.connect('changed::' + GdmUtil.BANNER_MESSAGE_TEXT_KEY,
+                                this._updateBanner.bind(this));
+         this._settings.connect('changed::' + GdmUtil.DISABLE_USER_LIST_KEY,
+                                this._updateDisableUserList.bind(this));
+         this._settings.connect('changed::' + GdmUtil.LOGO_KEY,
+                                this._updateLogo.bind(this));
+ 
+         this._textureCache = St.TextureCache.get_default();
+         this._updateLogoTextureId = this._textureCache.connect('texture-file-changed',
+                                                                this._updateLogoTexture.bind(this));
+ 
+         this._userSelectionBox = new St.BoxLayout({ style_class: 'login-dialog-user-selection-box',
+                                                     x_align: Clutter.ActorAlign.CENTER,
+                                                     y_align: Clutter.ActorAlign.CENTER,
+                                                     vertical: true,
+                                                     visible: false });
+         this.actor.add_child(this._userSelectionBox);
+ 
+         this._userList = new UserList();
+         this._userSelectionBox.add(this._userList.actor,
+                                    { expand: true,
+                                      x_fill: true,
+                                      y_fill: true });
+ 
+         this._authPrompt = new AuthPrompt.AuthPrompt(this._gdmClient, AuthPrompt.AuthPromptMode.UNLOCK_OR_LOG_IN);
+         this._authPrompt.connect('prompted', this._onPrompted.bind(this));
+         this._authPrompt.connect('reset', this._onReset.bind(this));
++        this._authPrompt.connect('cancelled', this._onCancelled.bind(this));
+         this._authPrompt.hide();
+         this.actor.add_child(this._authPrompt.actor);
+ 
+         // translators: this message is shown below the user list on the
+         // login screen. It can be activated to reveal an entry for
+         // manually entering the username.
+         let notListedLabel = new St.Label({ text: _("Not listed?"),
+                                             style_class: 'login-dialog-not-listed-label' });
+         this._notListedButton = new St.Button({ style_class: 'login-dialog-not-listed-button',
+                                                 button_mask: St.ButtonMask.ONE | St.ButtonMask.THREE,
+                                                 can_focus: true,
+                                                 child: notListedLabel,
+                                                 reactive: true,
+                                                 x_align: St.Align.START,
+                                                 x_fill: true });
+ 
+         this._notListedButton.connect('clicked', this._hideUserListAskForUsernameAndBeginVerification.bind(this));
+ 
+         this._notListedButton.hide();
+ 
+         this._userSelectionBox.add(this._notListedButton,
+                                    { expand: false,
+                                      x_align: St.Align.START,
+                                      x_fill: true });
+ 
+         this._bannerView = new St.ScrollView({ style_class: 'login-dialog-banner-view',
+                                                opacity: 0,
+                                                vscrollbar_policy: Gtk.PolicyType.AUTOMATIC,
+                                                hscrollbar_policy: Gtk.PolicyType.NEVER });
+         this.actor.add_child(this._bannerView);
+@@ -829,60 +830,64 @@ var LoginDialog = new Lang.Class({
+             this._defaultSessionChangedId = this._greeter.connect('default-session-name-changed',
+                                                                   this._onDefaultSessionChanged.bind(this));
+             this._sessionOpenedId = this._greeter.connect('session-opened',
+                                                           this._onSessionOpened.bind(this));
+             this._timedLoginRequestedId = this._greeter.connect('timed-login-requested',
+                                                                 this._onTimedLoginRequested.bind(this));
+         }
+     },
+ 
+     _onReset(authPrompt, beginRequest) {
+         this._resetGreeterProxy();
+         this._sessionMenuButton.updateSensitivity(true);
+ 
+         this._user = null;
+ 
+         if (this._nextSignalId) {
+             this._authPrompt.disconnect(this._nextSignalId);
+             this._nextSignalId = 0;
+         }
+ 
+         if (beginRequest == AuthPrompt.BeginRequestType.PROVIDE_USERNAME) {
+             if (!this._disableUserList)
+                 this._showUserList();
+             else
+                 this._hideUserListAskForUsernameAndBeginVerification();
+         } else {
+             this._hideUserListAndBeginVerification();
+         }
+     },
+ 
++    _onCancelled(authPrompt) {
++        this._authPrompt.reset();
++    },
++
+     _onDefaultSessionChanged(client, sessionId) {
+         this._sessionMenuButton.setActiveSession(sessionId);
+     },
+ 
+     _shouldShowSessionMenuButton() {
+         if (this._authPrompt.verificationStatus != AuthPrompt.AuthPromptStatus.VERIFYING &&
+             this._authPrompt.verificationStatus != AuthPrompt.AuthPromptStatus.VERIFICATION_FAILED)
+           return false;
+ 
+         if (this._user && this._user.is_loaded && this._user.is_logged_in())
+           return false;
+ 
+         return true;
+     },
+ 
+     _showPrompt() {
+         if (this._authPrompt.actor.visible)
+             return;
+         this._authPrompt.actor.opacity = 0;
+         this._authPrompt.actor.show();
+         Tweener.addTween(this._authPrompt.actor,
+                          { opacity: 255,
+                            time: _FADE_ANIMATION_TIME,
+                            transition: 'easeOutQuad' });
+         this._fadeInBannerView();
+     },
+ 
+     _showRealmLoginHint(realmManager, hint) {
+         if (!hint)
+             return;
+-- 
+2.25.1
+

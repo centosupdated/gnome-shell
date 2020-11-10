@@ -1,0 +1,163 @@
+From cdd6885e13120ce2675319178c7bdc8a85c76efd Mon Sep 17 00:00:00 2001
+From: Ray Strode <rstrode@redhat.com>
+Date: Thu, 18 Jul 2019 10:06:38 -0400
+Subject: [PATCH 04/13] appDisplay: Clear AllView reference to current popup
+ when destroyed
+
+AllView contains a reference to the current popup that lingers after
+the popup is destroyed.
+
+This commit fixes that, by explicitly nullifying when appropriate.
+
+https://gitlab.gnome.org/GNOME/gnome-shell/merge_requests/628
+---
+ js/ui/appDisplay.js | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/js/ui/appDisplay.js b/js/ui/appDisplay.js
+index bb2da39c9..756e8ae44 100644
+--- a/js/ui/appDisplay.js
++++ b/js/ui/appDisplay.js
+@@ -399,60 +399,61 @@ var AllView = new Lang.Class({
+         this._grid.currentPage = 0;
+         this._stack.add_actor(this._grid.actor);
+         this._eventBlocker = new St.Widget({ x_expand: true, y_expand: true });
+         this._stack.add_actor(this._eventBlocker);
+ 
+         box.add_actor(this._stack);
+         this._scrollView.add_actor(box);
+ 
+         this._scrollView.connect('scroll-event', this._onScroll.bind(this));
+ 
+         let panAction = new Clutter.PanAction({ interpolate: false });
+         panAction.connect('pan', this._onPan.bind(this));
+         panAction.connect('gesture-cancel', this._onPanEnd.bind(this));
+         panAction.connect('gesture-end', this._onPanEnd.bind(this));
+         this._panAction = panAction;
+         this._scrollView.add_action(panAction);
+         this._panning = false;
+         this._clickAction = new Clutter.ClickAction();
+         this._clickAction.connect('clicked', () => {
+             if (!this._currentPopup)
+                 return;
+ 
+             let [x, y] = this._clickAction.get_coords();
+             let actor = global.stage.get_actor_at_pos(Clutter.PickMode.ALL, x, y);
+             if (!this._currentPopup.actor.contains(actor))
+                 this._currentPopup.popdown();
+         });
+         this._eventBlocker.add_action(this._clickAction);
+ 
+         this._displayingPopup = false;
++        this._currentPopupDestroyId = 0;
+ 
+         this._availWidth = 0;
+         this._availHeight = 0;
+ 
+         Main.overview.connect('hidden', () => { this.goToPage(0); });
+         this._grid.connect('space-opened', () => {
+             let fadeEffect = this._scrollView.get_effect('fade');
+             if (fadeEffect)
+                 fadeEffect.enabled = false;
+ 
+             this.emit('space-ready');
+         });
+         this._grid.connect('space-closed', () => {
+             this._displayingPopup = false;
+         });
+ 
+         this.actor.connect('notify::mapped', () => {
+             if (this.actor.mapped) {
+                 this._keyPressEventId =
+                     global.stage.connect('key-press-event',
+                                          this._onKeyPressEvent.bind(this));
+             } else {
+                 if (this._keyPressEventId)
+                     global.stage.disconnect(this._keyPressEventId);
+                 this._keyPressEventId = 0;
+             }
+         });
+ 
+         this._redisplayWorkId = Main.initializeDeferredWork(this.actor, this._redisplay.bind(this));
+ 
+@@ -692,61 +693,76 @@ var AllView = new Lang.Class({
+         // their finger.
+ 
+         let velocity = -action.get_velocity(0)[2];
+         let endPanValue = this._adjustment.value + velocity;
+ 
+         let closestPage = Math.round(endPanValue / pageHeight);
+         this.goToPage(closestPage);
+ 
+         this._panning = false;
+     },
+ 
+     _onKeyPressEvent(actor, event) {
+         if (this._displayingPopup)
+             return Clutter.EVENT_STOP;
+ 
+         if (event.get_key_symbol() == Clutter.Page_Up) {
+             this.goToPage(this._grid.currentPage - 1);
+             return Clutter.EVENT_STOP;
+         } else if (event.get_key_symbol() == Clutter.Page_Down) {
+             this.goToPage(this._grid.currentPage + 1);
+             return Clutter.EVENT_STOP;
+         }
+ 
+         return Clutter.EVENT_PROPAGATE;
+     },
+ 
+     addFolderPopup(popup) {
+         this._stack.add_actor(popup.actor);
+         popup.connect('open-state-changed', (popup, isOpen) => {
+             this._eventBlocker.reactive = isOpen;
+-            this._currentPopup = isOpen ? popup : null;
++
++            if (this._currentPopup) {
++                this._currentPopup.actor.disconnect(this._currentPopupDestroyId);
++                this._currentPopupDestroyId = 0;
++            }
++
++            this._currentPopup = null;
++
++            if (isOpen) {
++                this._currentPopup = popup;
++                this._currentPopupDestroyId = popup.actor.connect('destroy', () => {
++                    this._currentPopup = null;
++                    this._currentPopupDestroyId = 0;
++                    this._eventBlocker.reactive = false;
++                });
++            }
+             this._updateIconOpacities(isOpen);
+             if(!isOpen)
+                 this._closeSpaceForPopup();
+         });
+     },
+ 
+     _keyFocusIn(icon) {
+         let itemPage = this._grid.getItemPage(icon);
+         this.goToPage(itemPage);
+     },
+ 
+     _updateIconOpacities(folderOpen) {
+         for (let id in this._items) {
+             let params, opacity;
+             if (folderOpen && !this._items[id].actor.checked)
+                 opacity =  INACTIVE_GRID_OPACITY;
+             else
+                 opacity = 255;
+             params = { opacity: opacity,
+                        time: INACTIVE_GRID_OPACITY_ANIMATION_TIME,
+                        transition: 'easeOutQuad' };
+             Tweener.addTween(this._items[id].actor, params);
+         }
+     },
+ 
+     // Called before allocation to calculate dynamic spacing
+     adaptToSize(width, height) {
+         let box = new Clutter.ActorBox();
+         box.x1 = 0;
+         box.x2 = width;
+-- 
+2.25.1
+

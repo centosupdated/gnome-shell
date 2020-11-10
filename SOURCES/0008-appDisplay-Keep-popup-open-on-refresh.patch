@@ -1,0 +1,98 @@
+From 41502a83375bf6ce2d7fffd7012f5a38159da62a Mon Sep 17 00:00:00 2001
+From: Ray Strode <rstrode@redhat.com>
+Date: Thu, 18 Jul 2019 11:13:27 -0400
+Subject: [PATCH 08/13] appDisplay: Keep popup open on refresh
+
+If the list of applications is refreshed we currently close
+the open app folder.
+
+This commit adds logic to reopen the app folder on reload.
+
+https://gitlab.gnome.org/GNOME/gnome-shell/merge_requests/628
+---
+ js/ui/appDisplay.js | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/js/ui/appDisplay.js b/js/ui/appDisplay.js
+index 6409a3de6..8def0897f 100644
+--- a/js/ui/appDisplay.js
++++ b/js/ui/appDisplay.js
+@@ -444,60 +444,75 @@ var AllView = new Lang.Class({
+         });
+ 
+         this.actor.connect('notify::mapped', () => {
+             if (this.actor.mapped) {
+                 this._keyPressEventId =
+                     global.stage.connect('key-press-event',
+                                          this._onKeyPressEvent.bind(this));
+             } else {
+                 if (this._keyPressEventId)
+                     global.stage.disconnect(this._keyPressEventId);
+                 this._keyPressEventId = 0;
+             }
+         });
+ 
+         this._redisplayWorkId = Main.initializeDeferredWork(this.actor, this._redisplay.bind(this));
+ 
+         Shell.AppSystem.get_default().connect('installed-changed', () => {
+             Main.queueDeferredWork(this._redisplayWorkId);
+         });
+         this._folderSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.app-folders' });
+         this._folderSettings.connect('changed::folder-children', () => {
+             Main.queueDeferredWork(this._redisplayWorkId);
+         });
+     },
+ 
+     removeAll() {
+         this.folderIcons = [];
+         this.parent();
+     },
+ 
++    _redisplay() {
++        let openFolderId = null;
++        if (this._displayingPopup && this._currentPopup)
++            openFolderId = this._currentPopup._source.id;
++
++        super._redisplay();
++
++        if (openFolderId) {
++            let [folderToReopen] = this.folderIcons.filter(folder => folder.id == openFolderId);
++
++            if (folderToReopen)
++                folderToReopen.open();
++        }
++    },
++
+     _itemNameChanged(item) {
+         // If an item's name changed, we can pluck it out of where it's
+         // supposed to be and reinsert it where it's sorted.
+         let oldIdx = this._allItems.indexOf(item);
+         this._allItems.splice(oldIdx, 1);
+         let newIdx = Util.insertSorted(this._allItems, item, this._compareItems);
+ 
+         this._grid.removeItem(item);
+         this._grid.addItem(item, newIdx);
+     },
+ 
+     _refilterApps() {
+         this._allItems.forEach(icon => {
+             if (icon instanceof AppIcon)
+                 icon.actor.visible = true;
+         });
+ 
+         this.folderIcons.forEach(folder => {
+             let folderApps = folder.getAppIds();
+             folderApps.forEach(appId => {
+                 let appIcon = this._items[appId];
+                 appIcon.actor.visible = false;
+             });
+         });
+     },
+ 
+     getAppInfos() {
+         return this._appInfoList;
+     },
+ 
+-- 
+2.25.1
+

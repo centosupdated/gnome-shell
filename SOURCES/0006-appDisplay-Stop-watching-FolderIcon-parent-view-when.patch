@@ -1,0 +1,159 @@
+From 62698f2dcb804193bd482001397a6fc9852e2b7f Mon Sep 17 00:00:00 2001
+From: Ray Strode <rstrode@redhat.com>
+Date: Thu, 18 Jul 2019 14:49:30 -0400
+Subject: [PATCH 06/13] appDisplay: Stop watching FolderIcon parent view when
+ destroyed
+
+When a FolderIcon is opened, it asks the parent view to allocate
+space for it, which takes time.  Eventually, the space-ready
+signal is emitted on the view and the icon can make use of the new
+space with its popup.  If the icon gets destroyed in the
+interim, though, space-ready signal handler still fires.
+
+This commit disconnects the signal handler so it doesn't get called
+on a destroyed icon.
+
+https://gitlab.gnome.org/GNOME/gnome-shell/merge_requests/628
+---
+ js/ui/appDisplay.js | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/js/ui/appDisplay.js b/js/ui/appDisplay.js
+index 2392281a2..4d04dc043 100644
+--- a/js/ui/appDisplay.js
++++ b/js/ui/appDisplay.js
+@@ -1288,60 +1288,65 @@ var FolderIcon = new Lang.Class({
+                                      x_fill: true,
+                                      y_fill: true });
+         this.actor._delegate = this;
+         // whether we need to update arrow side, position etc.
+         this._popupInvalidated = false;
+ 
+         this.icon = new IconGrid.BaseIcon('', { createIcon: this._createIcon.bind(this), setSizeManually: true });
+         this.actor.set_child(this.icon.actor);
+         this.actor.label_actor = this.icon.label;
+ 
+         this.view = new FolderView();
+ 
+         this.actor.connect('clicked', () => {
+             this._ensurePopup();
+             this.view.actor.vscroll.adjustment.value = 0;
+             this._openSpaceForPopup();
+         });
+         this.actor.connect('destroy', this.onDestroy.bind(this));
+         this.actor.connect('notify::mapped', () => {
+             if (!this.actor.mapped && this._popup)
+                 this._popup.popdown();
+         });
+ 
+         this._folder.connect('changed', this._redisplay.bind(this));
+         this._redisplay();
+     },
+ 
+     onDestroy() {
+         this.view.actor.destroy();
+ 
++        if (this._spaceReadySignalId) {
++            this._parentView.disconnect(this._spaceReadySignalId);
++            this._spaceReadySignalId = 0;
++        }
++
+         if (this._popup)
+             this._popup.actor.destroy();
+     },
+ 
+     getAppIds() {
+         return this.view.getAllItems().map(item => item.id);
+     },
+ 
+     _updateName() {
+         let name = _getFolderName(this._folder);
+         if (this.name == name)
+             return;
+ 
+         this.name = name;
+         this.icon.label.text = this.name;
+         this.emit('name-changed');
+     },
+ 
+     _redisplay() {
+         this._updateName();
+ 
+         this.view.removeAll();
+ 
+         let excludedApps = this._folder.get_strv('excluded-apps');
+         let appSys = Shell.AppSystem.get_default();
+         let addAppId = appId => {
+             if (this.view.hasItem(appId))
+                 return;
+ 
+             if (excludedApps.indexOf(appId) >= 0)
+@@ -1359,62 +1364,63 @@ var FolderIcon = new Lang.Class({
+         };
+ 
+         let folderApps = this._folder.get_strv('apps');
+         folderApps.forEach(addAppId);
+ 
+         let folderCategories = this._folder.get_strv('categories');
+         let appInfos = this._parentView.getAppInfos();
+         appInfos.forEach(appInfo => {
+             let appCategories = _getCategories(appInfo);
+             if (!_listsIntersect(folderCategories, appCategories))
+                 return;
+ 
+             addAppId(appInfo.get_id());
+         });
+ 
+         this.actor.visible = this.view.getAllItems().length > 0;
+         this.view.loadGrid();
+         this.emit('apps-changed');
+     },
+ 
+     _createIcon(iconSize) {
+         return this.view.createFolderIcon(iconSize, this);
+     },
+ 
+     _popupHeight() {
+         let usedHeight = this.view.usedHeight() + this._popup.getOffset(St.Side.TOP) + this._popup.getOffset(St.Side.BOTTOM);
+         return usedHeight;
+     },
+ 
+     _openSpaceForPopup() {
+-        let id = this._parentView.connect('space-ready', () => {
+-            this._parentView.disconnect(id);
++        this._spaceReadySignalId = this._parentView.connect('space-ready', () => {
++            this._parentView.disconnect(this._spaceReadySignalId);
++            this._spaceReadySignalId = 0;
+             this._popup.popup();
+             this._updatePopupPosition();
+         });
+         this._parentView.openSpaceForPopup(this, this._boxPointerArrowside, this.view.nRowsDisplayedAtOnce());
+     },
+ 
+     _calculateBoxPointerArrowSide() {
+         let spaceTop = this.actor.y - this._parentView.getCurrentPageY();
+         let spaceBottom = this._parentView.actor.height - (spaceTop + this.actor.height);
+ 
+         return spaceTop > spaceBottom ? St.Side.BOTTOM : St.Side.TOP;
+     },
+ 
+     _updatePopupSize() {
+         // StWidget delays style calculation until needed, make sure we use the correct values
+         this.view._grid.actor.ensure_style();
+ 
+         let offsetForEachSide = Math.ceil((this._popup.getOffset(St.Side.TOP) +
+                                            this._popup.getOffset(St.Side.BOTTOM) -
+                                            this._popup.getCloseButtonOverlap()) / 2);
+         // Add extra padding to prevent boxpointer decorations and close button being cut off
+         this.view.setPaddingOffsets(offsetForEachSide);
+         this.view.adaptToSize(this._parentAvailableWidth, this._parentAvailableHeight);
+     },
+ 
+     _updatePopupPosition() {
+         if (!this._popup)
+             return;
+ 
+         if (this._boxPointerArrowside == St.Side.BOTTOM)
+-- 
+2.25.1
+

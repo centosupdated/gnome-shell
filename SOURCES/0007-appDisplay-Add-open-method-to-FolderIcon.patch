@@ -1,0 +1,118 @@
+From d4c32ada6fa698a5e5de6599a125ae88abc4bd1d Mon Sep 17 00:00:00 2001
+From: Ray Strode <rstrode@redhat.com>
+Date: Thu, 18 Jul 2019 10:19:13 -0400
+Subject: [PATCH 07/13] appDisplay: Add open method to FolderIcon
+
+At the moment the only way to open a folder icon is to click on it;
+there's no API to open the icon programmatically.
+
+This commits adds an open method and makes the click handler use
+it.
+
+https://gitlab.gnome.org/GNOME/gnome-shell/merge_requests/628
+---
+ js/ui/appDisplay.js | 12 +++++++-----
+ 1 file changed, 7 insertions(+), 5 deletions(-)
+
+diff --git a/js/ui/appDisplay.js b/js/ui/appDisplay.js
+index 4d04dc043..6409a3de6 100644
+--- a/js/ui/appDisplay.js
++++ b/js/ui/appDisplay.js
+@@ -1270,87 +1270,89 @@ var FolderView = new Lang.Class({
+         this._offsetForEachSide = offset;
+     }
+ });
+ 
+ var FolderIcon = new Lang.Class({
+     Name: 'FolderIcon',
+ 
+     _init(id, path, parentView) {
+         this.id = id;
+         this.name = '';
+         this._parentView = parentView;
+ 
+         this._folder = new Gio.Settings({ schema_id: 'org.gnome.desktop.app-folders.folder',
+                                           path: path });
+         this.actor = new St.Button({ style_class: 'app-well-app app-folder',
+                                      button_mask: St.ButtonMask.ONE,
+                                      toggle_mode: true,
+                                      can_focus: true,
+                                      x_fill: true,
+                                      y_fill: true });
+         this.actor._delegate = this;
+         // whether we need to update arrow side, position etc.
+         this._popupInvalidated = false;
+ 
+         this.icon = new IconGrid.BaseIcon('', { createIcon: this._createIcon.bind(this), setSizeManually: true });
+         this.actor.set_child(this.icon.actor);
+         this.actor.label_actor = this.icon.label;
+ 
+         this.view = new FolderView();
+ 
+-        this.actor.connect('clicked', () => {
+-            this._ensurePopup();
+-            this.view.actor.vscroll.adjustment.value = 0;
+-            this._openSpaceForPopup();
+-        });
++        this.actor.connect('clicked', this.open.bind(this));
+         this.actor.connect('destroy', this.onDestroy.bind(this));
+         this.actor.connect('notify::mapped', () => {
+             if (!this.actor.mapped && this._popup)
+                 this._popup.popdown();
+         });
+ 
+         this._folder.connect('changed', this._redisplay.bind(this));
+         this._redisplay();
+     },
+ 
+     onDestroy() {
+         this.view.actor.destroy();
+ 
+         if (this._spaceReadySignalId) {
+             this._parentView.disconnect(this._spaceReadySignalId);
+             this._spaceReadySignalId = 0;
+         }
+ 
+         if (this._popup)
+             this._popup.actor.destroy();
+     },
+ 
++    open() {
++        this._ensurePopup();
++        this.view.actor.vscroll.adjustment.value = 0;
++        this._openSpaceForPopup();
++    },
++
+     getAppIds() {
+         return this.view.getAllItems().map(item => item.id);
+     },
+ 
+     _updateName() {
+         let name = _getFolderName(this._folder);
+         if (this.name == name)
+             return;
+ 
+         this.name = name;
+         this.icon.label.text = this.name;
+         this.emit('name-changed');
+     },
+ 
+     _redisplay() {
+         this._updateName();
+ 
+         this.view.removeAll();
+ 
+         let excludedApps = this._folder.get_strv('excluded-apps');
+         let appSys = Shell.AppSystem.get_default();
+         let addAppId = appId => {
+             if (this.view.hasItem(appId))
+                 return;
+ 
+             if (excludedApps.indexOf(appId) >= 0)
+                 return;
+ 
+             let app = appSys.lookup_app(appId);
+             if (!app)
+-- 
+2.25.1
+

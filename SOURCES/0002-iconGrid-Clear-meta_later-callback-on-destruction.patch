@@ -1,0 +1,186 @@
+From b219196d8635ee022ef46bbd5220faa7b9f3ca4b Mon Sep 17 00:00:00 2001
+From: Ray Strode <rstrode@redhat.com>
+Date: Mon, 22 Jul 2019 11:06:30 -0400
+Subject: [PATCH 02/13] iconGrid: Clear meta_later callback on destruction
+
+The IconGrid code sometimes sets up a callback to be invoked
+later right before being destroyed.
+
+This commit adds a destroy handler to cancel the callback.
+
+https://gitlab.gnome.org/GNOME/gnome-shell/merge_requests/628
+---
+ js/ui/iconGrid.js | 16 ++++++++++++++--
+ 1 file changed, 14 insertions(+), 2 deletions(-)
+
+diff --git a/js/ui/iconGrid.js b/js/ui/iconGrid.js
+index 60f2653f0..9eb9a9281 100644
+--- a/js/ui/iconGrid.js
++++ b/js/ui/iconGrid.js
+@@ -237,82 +237,92 @@ function zoomOutActor(actor) {
+                        }
+                     });
+ }
+ 
+ var IconGrid = new Lang.Class({
+     Name: 'IconGrid',
+ 
+     _init(params) {
+         params = Params.parse(params, { rowLimit: null,
+                                         columnLimit: null,
+                                         minRows: 1,
+                                         minColumns: 1,
+                                         fillParent: false,
+                                         xAlign: St.Align.MIDDLE,
+                                         padWithSpacing: false });
+         this._rowLimit = params.rowLimit;
+         this._colLimit = params.columnLimit;
+         this._minRows = params.minRows;
+         this._minColumns = params.minColumns;
+         this._xAlign = params.xAlign;
+         this._fillParent = params.fillParent;
+         this._padWithSpacing = params.padWithSpacing;
+ 
+         this.topPadding = 0;
+         this.bottomPadding = 0;
+         this.rightPadding = 0;
+         this.leftPadding = 0;
+ 
+         this.actor = new St.BoxLayout({ style_class: 'icon-grid',
+                                         vertical: true });
++        this._updateIconSizesLaterId = 0;
++
+         this._items = [];
+         this._clonesAnimating = [];
+         // Pulled from CSS, but hardcode some defaults here
+         this._spacing = 0;
+         this._hItemSize = this._vItemSize = ICON_SIZE;
+         this._fixedHItemSize = this._fixedVItemSize = undefined;
+         this._grid = new Shell.GenericContainer();
+         this.actor.add(this._grid, { expand: true, y_align: St.Align.START });
+         this.actor.connect('style-changed', this._onStyleChanged.bind(this));
+ 
+         // Cancel animations when hiding the overview, to avoid icons
+         // swarming into the void ...
+         this.actor.connect('notify::mapped', () => {
+             if (!this.actor.mapped)
+                 this._cancelAnimation();
+         });
+ 
+         this._grid.connect('get-preferred-width', this._getPreferredWidth.bind(this));
+         this._grid.connect('get-preferred-height', this._getPreferredHeight.bind(this));
+         this._grid.connect('allocate', this._allocate.bind(this));
+         this._grid.connect('actor-added', this._childAdded.bind(this));
+         this._grid.connect('actor-removed', this._childRemoved.bind(this));
++        this.connect('destroy', this._onDestroy.bind(this));
++    },
++
++    _onDestroy() {
++        if (this._updateIconSizesLaterId) {
++            Meta.later_remove (this._updateIconSizesLaterId);
++            this._updateIconSizesLaterId = 0;
++        }
+     },
+ 
+     _keyFocusIn(actor) {
+         this.emit('key-focus-in', actor);
+     },
+ 
+     _childAdded(grid, child) {
+         child._iconGridKeyFocusInId = child.connect('key-focus-in', this._keyFocusIn.bind(this));
+     },
+ 
+     _childRemoved(grid, child) {
+         child.disconnect(child._iconGridKeyFocusInId);
+     },
+ 
+     _getPreferredWidth(grid, forHeight, alloc) {
+         if (this._fillParent)
+             // Ignore all size requests of children and request a size of 0;
+             // later we'll allocate as many children as fit the parent
+             return;
+ 
+         let nChildren = this._grid.get_n_children();
+         let nColumns = this._colLimit ? Math.min(this._colLimit,
+                                                  nChildren)
+                                       : nChildren;
+         let totalSpacing = Math.max(0, nColumns - 1) * this._getSpacing();
+         // Kind of a lie, but not really an issue right now.  If
+         // we wanted to support some sort of hidden/overflow that would
+         // need higher level design
+         alloc.min_size = this._getHItemSize() + this.leftPadding + this.rightPadding;
+         alloc.natural_size = nColumns * this._getHItemSize() + totalSpacing + this.leftPadding + this.rightPadding;
+@@ -750,66 +760,68 @@ var IconGrid = new Lang.Class({
+         maxSpacing = Math.min(maxSpacing, Math.min(this._getVItemSize(), this._getHItemSize()));
+         // The minimum spacing, regardless of whether it satisfies the row/columng minima,
+         // is the spacing we get from CSS.
+         let spacing = Math.max(this._spacing, maxSpacing);
+         this.setSpacing(spacing);
+         if (this._padWithSpacing)
+             this.topPadding = this.rightPadding = this.bottomPadding = this.leftPadding = spacing;
+     },
+ 
+     /**
+      * This function must to be called before iconGrid allocation,
+      * to know how much spacing can the grid has
+      */
+     adaptToSize(availWidth, availHeight) {
+         this._fixedHItemSize = this._hItemSize;
+         this._fixedVItemSize = this._vItemSize;
+         this._updateSpacingForSize(availWidth, availHeight);
+         let spacing = this._getSpacing();
+ 
+         if (this.columnsForWidth(availWidth) < this._minColumns || this.rowsForHeight(availHeight) < this._minRows) {
+             let neededWidth = this.usedWidthForNColumns(this._minColumns) - availWidth ;
+             let neededHeight = this.usedHeightForNRows(this._minRows) - availHeight ;
+ 
+             let neededSpacePerItem = (neededWidth > neededHeight) ? Math.ceil(neededWidth / this._minColumns)
+                                                                   : Math.ceil(neededHeight / this._minRows);
+             this._fixedHItemSize = Math.max(this._hItemSize - neededSpacePerItem, MIN_ICON_SIZE);
+             this._fixedVItemSize = Math.max(this._vItemSize - neededSpacePerItem, MIN_ICON_SIZE);
+ 
+             this._updateSpacingForSize(availWidth, availHeight);
+         }
+-        Meta.later_add(Meta.LaterType.BEFORE_REDRAW,
+-                       this._updateIconSizes.bind(this));
++        if (!this._updateIconSizesLaterId)
++            this._updateIconSizesLaterId = Meta.later_add(Meta.LaterType.BEFORE_REDRAW,
++                                                          this._updateIconSizes.bind(this));
+     },
+ 
+     // Note that this is ICON_SIZE as used by BaseIcon, not elsewhere in IconGrid; it's a bit messed up
+     _updateIconSizes() {
++        this._updateIconSizesLaterId = 0;
+         let scale = Math.min(this._fixedHItemSize, this._fixedVItemSize) / Math.max(this._hItemSize, this._vItemSize);
+         let newIconSize = Math.floor(ICON_SIZE * scale);
+         for (let i in this._items) {
+             this._items[i].icon.setIconSize(newIconSize);
+         }
+     }
+ });
+ Signals.addSignalMethods(IconGrid.prototype);
+ 
+ var PaginatedIconGrid = new Lang.Class({
+     Name: 'PaginatedIconGrid',
+     Extends: IconGrid,
+ 
+     _init(params) {
+         this.parent(params);
+         this._nPages = 0;
+         this.currentPage = 0;
+         this._rowsPerPage = 0;
+         this._spaceBetweenPages = 0;
+         this._childrenPerPage = 0;
+     },
+ 
+     _getPreferredHeight(grid, forWidth, alloc) {
+         alloc.min_size = (this._availableHeightPerPageForItems() + this.bottomPadding + this.topPadding) * this._nPages + this._spaceBetweenPages * this._nPages;
+         alloc.natural_size = (this._availableHeightPerPageForItems() + this.bottomPadding + this.topPadding) * this._nPages + this._spaceBetweenPages * this._nPages;
+     },
+ 
+     _allocate(grid, box, flags) {
+          if (this._childrenPerPage == 0)
+             log('computePages() must be called before allocate(); pagination will not work.');
+-- 
+2.25.1
+

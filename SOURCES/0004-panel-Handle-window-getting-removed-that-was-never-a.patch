@@ -1,0 +1,89 @@
+From a9067335c2435621fa239c5ddc8bbe142d1d4ddb Mon Sep 17 00:00:00 2001
+From: Ray Strode <rstrode@redhat.com>
+Date: Wed, 14 Oct 2020 13:51:33 -0400
+Subject: [PATCH 4/6] panel: Handle window getting removed that was never added
+
+For reasons that are not immediately clear, and actor is getting
+removed that's never been added.  This commit tries to cope
+with that case without making a noise to the log.
+---
+ js/ui/panel.js | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/js/ui/panel.js b/js/ui/panel.js
+index 55111c50c..e3c85899b 100644
+--- a/js/ui/panel.js
++++ b/js/ui/panel.js
+@@ -811,62 +811,67 @@ var Panel = new Lang.Class({
+         });
+         Main.overview.connect('hiding', () => {
+             this.actor.remove_style_pseudo_class('overview');
+             this._updateSolidStyle();
+         });
+ 
+         Main.layoutManager.panelBox.add(this.actor);
+         Main.ctrlAltTabManager.addGroup(this.actor, _("Top Bar"), 'focus-top-bar-symbolic',
+                                         { sortGroup: CtrlAltTab.SortGroup.TOP });
+ 
+         Main.sessionMode.connect('updated', this._updatePanel.bind(this));
+ 
+         this._trackedWindows = new Map();
+         global.window_group.connect('actor-added', this._onWindowActorAdded.bind(this));
+         global.window_group.connect('actor-removed', this._onWindowActorRemoved.bind(this));
+         global.window_manager.connect('switch-workspace', this._updateSolidStyle.bind(this));
+ 
+         global.screen.connect('workareas-changed', () => { this.actor.queue_relayout(); });
+         this._updatePanel();
+     },
+ 
+     _onWindowActorAdded(container, metaWindowActor) {
+         let signalIds = [];
+         ['allocation-changed', 'notify::visible'].forEach(s => {
+             signalIds.push(metaWindowActor.connect(s, this._updateSolidStyle.bind(this)));
+         });
+         this._trackedWindows.set(metaWindowActor, signalIds);
+     },
+ 
+     _onWindowActorRemoved(container, metaWindowActor) {
+-        this._trackedWindows.get(metaWindowActor).forEach(id => {
+-            metaWindowActor.disconnect(id);
++        let signalIds = this._trackedWindows.get(metaWindowActor);
++
++        if (!signalIds)
++            return;
++
++        signalIds.forEach(id => {
++                metaWindowActor.disconnect(id);
+         });
+         this._trackedWindows.delete(metaWindowActor);
+         this._updateSolidStyle();
+     },
+ 
+     _getPreferredWidth(actor, forHeight, alloc) {
+         let primaryMonitor = Main.layoutManager.primaryMonitor;
+ 
+         alloc.min_size = -1;
+ 
+         if (primaryMonitor)
+             alloc.natural_size = primaryMonitor.width;
+         else
+             alloc.natural_size = -1;
+     },
+ 
+     _getPreferredHeight(actor, forWidth, alloc) {
+         // We don't need to implement this; it's forced by the CSS
+         alloc.min_size = -1;
+         alloc.natural_size = -1;
+     },
+ 
+     _allocate(actor, box, flags) {
+         let allocWidth = box.x2 - box.x1;
+         let allocHeight = box.y2 - box.y1;
+ 
+         let [leftMinWidth, leftNaturalWidth] = this._leftBox.get_preferred_width(-1);
+         let [centerMinWidth, centerNaturalWidth] = this._centerBox.get_preferred_width(-1);
+         let [rightMinWidth, rightNaturalWidth] = this._rightBox.get_preferred_width(-1);
+ 
+-- 
+2.26.2
+

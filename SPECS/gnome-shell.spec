@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.28.3
-Release:        30%{?dist}
+Release:        31%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -86,9 +86,30 @@ Patch60: 0003-shell-app-system-Monitor-for-icon-theme-changes.patch
 Patch61: 0004-global-force-fsync-to-worker-thread-when-saving-stat.patch
 Patch62: 0005-app-cache-add-ShellAppCache-for-GAppInfo-caching.patch
 Patch63: 0006-js-Always-use-AppSystem-to-lookup-apps.patch
-
 Patch64: 0001-keyboard-defer-position-changed-till-we-have-a-rect.patch
 
+# leak fixes (#1881995)
+Patch71: 0001-appDisplay-Don-t-leak-duplicate-items-in-AppView.patch
+Patch72: 0002-iconGrid-Clear-meta_later-callback-on-destruction.patch
+Patch73: 0003-appDisplay-Add-AppFolderPopup-destroy-handler.patch
+Patch74: 0004-appDisplay-Clear-AllView-reference-to-current-popup-.patch
+Patch75: 0005-appDisplay-Add-destroy-handler-for-FolderIcon.patch
+Patch76: 0006-appDisplay-Stop-watching-FolderIcon-parent-view-when.patch
+Patch77: 0007-appDisplay-Add-open-method-to-FolderIcon.patch
+Patch78: 0008-appDisplay-Keep-popup-open-on-refresh.patch
+Patch79: 0009-appDisplay-Add-missing-semicolon.patch
+Patch80: 0010-userWidget-Disconnect-signal-connections-on-destroy.patch
+Patch81: 0011-screenShield-Fix-pointer-motion-signal-handler-leak.patch
+Patch82: 0012-panel-Disconnect-destroy-signal-handler-when-needed.patch
+Patch83: 0013-gdm-Don-t-start-new-PAM-conversation-when-shield-is-.patch
+
+# log spew fix (#1881995)
+Patch91: 0001-workspacesDisplay-Disconnect-MetaLater-and-parent-si.patch
+Patch92: 0002-workspacesView-Ignore-parent-set-signal-if-no-new-pa.patch
+Patch93: 0003-panelMenu-Add-a-destroy-handler-to-panel-menu.patch
+Patch94: 0004-panel-Handle-window-getting-removed-that-was-never-a.patch
+Patch95: 0005-overview-Initialize-activationTime-variable.patch
+Patch96: 0006-weather-Don-t-spew-messages-when-geolocation-is-unav.patch
 
 %define libcroco_version 0.6.8
 %define eds_version 3.17.2
@@ -303,6 +324,10 @@ glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null 
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Wed Oct 14 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-30
+- Add leak fixes
+  Resolves: #1881995
+
 * Tue Jun 30 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.3-30
 - Wake up lock screen when deactivated programmatically
   Resolves: #1850201

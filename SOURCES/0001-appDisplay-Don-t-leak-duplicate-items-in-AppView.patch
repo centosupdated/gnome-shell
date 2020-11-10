@@ -1,0 +1,223 @@
+From 4d4fae19e763b08d16035630d39ca96175f1d45f Mon Sep 17 00:00:00 2001
+From: Ray Strode <rstrode@redhat.com>
+Date: Mon, 15 Jul 2019 13:52:58 -0400
+Subject: [PATCH 01/13] appDisplay: Don't leak duplicate items in AppView
+
+If an icon already exists in an app view with the same id, the
+duplicate is not added on a call to addItem.  Unfortunately,
+since it's not added, the icon actor gets orphaned and leaked.
+
+This commit address the problem by introducing a new hasItem
+method and disallowing callers to call addItem with a duplicate
+in the first place.
+
+https://gitlab.gnome.org/GNOME/gnome-shell/merge_requests/628
+---
+ js/ui/appDisplay.js | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/js/ui/appDisplay.js b/js/ui/appDisplay.js
+index b5a5d7cb3..7bd2b038f 100644
+--- a/js/ui/appDisplay.js
++++ b/js/ui/appDisplay.js
+@@ -125,64 +125,68 @@ var BaseAppView = new Lang.Class({
+ 
+         this._grid.connect('key-focus-in', (grid, actor) => {
+             this._keyFocusIn(actor);
+         });
+         // Standard hack for ClutterBinLayout
+         this._grid.actor.x_expand = true;
+ 
+         this._items = {};
+         this._allItems = [];
+     },
+ 
+     _keyFocusIn(actor) {
+         // Nothing by default
+     },
+ 
+     removeAll() {
+         this._grid.destroyAll();
+         this._items = {};
+         this._allItems = [];
+     },
+ 
+     _redisplay() {
+         this.removeAll();
+         this._loadApps();
+     },
+ 
+     getAllItems() {
+         return this._allItems;
+     },
+ 
++    hasItem(id) {
++        return this._items[id] !== undefined;
++    },
++
+     addItem(icon) {
+         let id = icon.id;
+-        if (this._items[id] !== undefined)
+-            return;
++        if (this.hasItem(id))
++            throw new Error(`icon with id ${id} already added to view`)
+ 
+         this._allItems.push(icon);
+         this._items[id] = icon;
+     },
+ 
+     _compareItems(a, b) {
+         return a.name.localeCompare(b.name);
+     },
+ 
+     loadGrid() {
+         this._allItems.sort(this._compareItems);
+         this._allItems.forEach(item => { this._grid.addItem(item); });
+         this.emit('view-loaded');
+     },
+ 
+     _selectAppInternal(id) {
+         if (this._items[id])
+             this._items[id].actor.navigate_focus(null, Gtk.DirectionType.TAB_FORWARD, false);
+         else
+             log('No such application ' + id);
+     },
+ 
+     selectApp(id) {
+         if (this._items[id] && this._items[id].actor.mapped) {
+             this._selectAppInternal(id);
+         } else if (this._items[id]) {
+             // Need to wait until the view is mapped
+             let signalId = this._items[id].actor.connect('notify::mapped',
+                 actor => {
+                     if (actor.mapped) {
+@@ -485,60 +489,62 @@ var AllView = new Lang.Class({
+ 
+         this.folderIcons.forEach(folder => {
+             let folderApps = folder.getAppIds();
+             folderApps.forEach(appId => {
+                 let appIcon = this._items[appId];
+                 appIcon.actor.visible = false;
+             });
+         });
+     },
+ 
+     getAppInfos() {
+         return this._appInfoList;
+     },
+ 
+     _loadApps() {
+         this._appInfoList = Shell.AppSystem.get_default().get_installed().filter(appInfo => {
+             try {
+                 let id = appInfo.get_id(); // catch invalid file encodings
+             } catch(e) {
+                 return false;
+             }
+             return appInfo.should_show();
+         });
+ 
+         let apps = this._appInfoList.map(app => app.get_id());
+ 
+         let appSys = Shell.AppSystem.get_default();
+ 
+         let folders = this._folderSettings.get_strv('folder-children');
+         folders.forEach(id => {
++            if (this.hasItem(id))
++                return;
+             let path = this._folderSettings.path + 'folders/' + id + '/';
+             let icon = new FolderIcon(id, path, this);
+             icon.connect('name-changed', this._itemNameChanged.bind(this));
+             icon.connect('apps-changed', this._refilterApps.bind(this));
+             this.addItem(icon);
+             this.folderIcons.push(icon);
+         });
+ 
+         // Allow dragging of the icon only if the Dash would accept a drop to
+         // change favorite-apps. There are no other possible drop targets from
+         // the app picker, so there's no other need for a drag to start,
+         // at least on single-monitor setups.
+         // This also disables drag-to-launch on multi-monitor setups,
+         // but we hope that is not used much.
+         let favoritesWritable = global.settings.is_writable('favorite-apps');
+ 
+         apps.forEach(appId => {
+             let app = appSys.lookup_app(appId);
+ 
+             let icon = new AppIcon(app,
+                                    { isDraggable: favoritesWritable });
+             this.addItem(icon);
+         });
+ 
+         this.loadGrid();
+         this._refilterApps();
+     },
+ 
+     // Overriden from BaseAppView
+     animate(animationDirection, onComplete) {
+@@ -1284,60 +1290,63 @@ var FolderIcon = new Lang.Class({
+             if (!this.actor.mapped && this._popup)
+                 this._popup.popdown();
+         });
+ 
+         this._folder.connect('changed', this._redisplay.bind(this));
+         this._redisplay();
+     },
+ 
+     getAppIds() {
+         return this.view.getAllItems().map(item => item.id);
+     },
+ 
+     _updateName() {
+         let name = _getFolderName(this._folder);
+         if (this.name == name)
+             return;
+ 
+         this.name = name;
+         this.icon.label.text = this.name;
+         this.emit('name-changed');
+     },
+ 
+     _redisplay() {
+         this._updateName();
+ 
+         this.view.removeAll();
+ 
+         let excludedApps = this._folder.get_strv('excluded-apps');
+         let appSys = Shell.AppSystem.get_default();
+         let addAppId = appId => {
++            if (this.view.hasItem(appId))
++                return;
++
+             if (excludedApps.indexOf(appId) >= 0)
+                 return;
+ 
+             let app = appSys.lookup_app(appId);
+             if (!app)
+                 return;
+ 
+             if (!app.get_app_info().should_show())
+                 return;
+ 
+             let icon = new AppIcon(app);
+             this.view.addItem(icon);
+         };
+ 
+         let folderApps = this._folder.get_strv('apps');
+         folderApps.forEach(addAppId);
+ 
+         let folderCategories = this._folder.get_strv('categories');
+         let appInfos = this._parentView.getAppInfos();
+         appInfos.forEach(appInfo => {
+             let appCategories = _getCategories(appInfo);
+             if (!_listsIntersect(folderCategories, appCategories))
+                 return;
+ 
+             addAppId(appInfo.get_id());
+         });
+ 
+         this.actor.visible = this.view.getAllItems().length > 0;
+         this.view.loadGrid();
+         this.emit('apps-changed');
+-- 
+2.25.1
+
