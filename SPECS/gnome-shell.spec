@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.28.3
-Release:        31%{?dist}
+Release:        32%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -105,11 +105,10 @@ Patch83: 0013-gdm-Don-t-start-new-PAM-conversation-when-shield-is-.patch
 
 # log spew fix (#1881995)
 Patch91: 0001-workspacesDisplay-Disconnect-MetaLater-and-parent-si.patch
-Patch92: 0002-workspacesView-Ignore-parent-set-signal-if-no-new-pa.patch
-Patch93: 0003-panelMenu-Add-a-destroy-handler-to-panel-menu.patch
-Patch94: 0004-panel-Handle-window-getting-removed-that-was-never-a.patch
-Patch95: 0005-overview-Initialize-activationTime-variable.patch
-Patch96: 0006-weather-Don-t-spew-messages-when-geolocation-is-unav.patch
+Patch92: 0002-panelMenu-Add-a-destroy-handler-to-panel-menu.patch
+Patch93: 0003-panel-Handle-window-getting-removed-that-was-never-a.patch
+Patch94: 0004-overview-Initialize-activationTime-variable.patch
+Patch95: 0005-weather-Don-t-spew-messages-when-geolocation-is-unav.patch
 
 %define libcroco_version 0.6.8
 %define eds_version 3.17.2
@@ -324,7 +323,11 @@ glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null 
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
-* Wed Oct 14 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-30
+* Thu Nov 12 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-32
+- Fix crasher
+  Resolves: #1897063
+
+* Wed Oct 14 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-31
 - Add leak fixes
   Resolves: #1881995
 

@@ -1,7 +1,7 @@
 From 9fb9b1fd5395eff32d2d6231e1c93c0aafb164e5 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 6 Oct 2020 10:37:54 -0400
-Subject: [PATCH 3/6] panelMenu: Add a destroy handler to panel menu
+Subject: [PATCH 2/5] panelMenu: Add a destroy handler to panel menu
 
 This prevents some spew from classic mode extensions
 ---

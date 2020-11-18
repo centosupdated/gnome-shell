@@ -1,7 +1,7 @@
 From 4a8db73a2205585b2970da6af2e3fb52e82155a1 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Wed, 14 Oct 2020 15:40:05 -0400
-Subject: [PATCH 6/6] weather: Don't spew messages when geolocation is
+Subject: [PATCH 5/5] weather: Don't spew messages when geolocation is
  unavailable
 
 It's not a requirement that the xdg portal is installed, so we

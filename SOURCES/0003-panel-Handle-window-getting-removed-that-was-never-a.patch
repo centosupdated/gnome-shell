@@ -1,7 +1,7 @@
 From a9067335c2435621fa239c5ddc8bbe142d1d4ddb Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Wed, 14 Oct 2020 13:51:33 -0400
-Subject: [PATCH 4/6] panel: Handle window getting removed that was never added
+Subject: [PATCH 3/5] panel: Handle window getting removed that was never added
 
 For reasons that are not immediately clear, and actor is getting
 removed that's never been added.  This commit tries to cope
