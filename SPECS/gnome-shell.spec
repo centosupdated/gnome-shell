@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        21%{?dist}
+Release:        24%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -24,6 +24,8 @@ Patch16: 0001-data-install-process-working.svg-to-filesystem.patch
 Patch17: 0001-loginDialog-make-info-messages-themed.patch
 Patch18: 0001-gdm-add-AuthList-control.patch
 Patch19: 0002-gdmUtil-enable-support-for-GDM-s-ChoiceList-PAM-exte.patch
+Patch20: wake-up-on-deactivate.patch
+Patch21: caps-lock-warning.patch
 
 # Misc.
 Patch30: 0001-shellDBus-Add-a-DBus-method-to-load-a-single-extensi.patch
@@ -32,6 +34,7 @@ Patch32: 0001-extensionSystem-Notify-about-extension-issues-on-upd.patch
 Patch33: 0001-panel-add-an-icon-to-the-ActivitiesButton.patch
 Patch34: 0001-app-Fall-back-to-window-title-instead-of-WM_CLASS.patch
 Patch35: 0001-windowMenu-Bring-back-workspaces-submenu-for-static-.patch
+Patch36: 0001-shell-app-Handle-workspace-from-startup-notification.patch
 Patch38: 0001-appDisplay-Show-full-app-name-on-hover.patch
 Patch39: horizontal-workspace-support.patch
 Patch40: 0001-animation-fix-unintentional-loop-while-polkit-dialog.patch
@@ -51,6 +54,7 @@ Patch52: 0001-popupMenu-Handle-keypress-if-numlock-is-enabled.patch
 # Backport JS invalid access warnings (#1651894, #1663171, #1642482, #1637622)
 Patch54: fix-invalid-access-warnings.patch
 Patch55: more-spurious-allocation-warnings.patch
+Patch56: fix-some-js-warnings.patch
 
 # Backport performance fixes under load (#1820760)
 Patch60: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
@@ -239,6 +243,22 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Tue Jan 07 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-24
+- Handle workspace from startup notification
+  Resolves: #1671761
+
+* Tue Jan 05 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-23
+- Work around aggressive garbage collection
+  Related: #1881312
+
+* Fri Oct 23 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-22
+- Wake up lock screen when deactivated programmatically
+  Resolves: #1854290
+- Backport better caps-lock warning
+  Resolves: #1861357
+- Fix more (harmless) JS warnings
+  Resolves: #1881312
+
 * Thu Oct 01 2020 Michael Catanzaro <mcatanzaro@redhat.com> - 3.32.2-21
 - Fix JS warning in AuthList downstream patch
   Resolves: #1860946
