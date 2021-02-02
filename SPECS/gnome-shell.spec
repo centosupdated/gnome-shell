@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.28.3
-Release:        32%{?dist}
+Release:        33%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -55,6 +55,7 @@ Patch42: horizontal-workspace-support.patch
 Patch43: 0001-windowManager-ensure-actor-resize-clone-dies-with-ac.patch
 Patch44: 0001-keyboard-Do-not-call-KeyboardManager.holdKeyboard-wi.patch
 Patch45: fix-some-js-warnings.patch
+Patch46: 0001-st-widget-Add-missing-g_return_val_if_fail.patch
 
 # Backported from upstream
 Patch50: 0001-keyboard-Handle-no-window-case-in-FocusTracker.patch
@@ -323,6 +324,10 @@ glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null 
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Thu Jan 21 2021 Florian Müllner <fmuellner@redhat.com> - 3.28.3-33
+- Guard against StWidget crash
+  Resolves: #1861428
+
 * Thu Nov 12 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-32
 - Fix crasher
   Resolves: #1897063
