@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        27%{?dist}
+Release:        29%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -30,7 +30,7 @@ Patch21: caps-lock-warning.patch
 # Misc.
 Patch30: 0001-shellDBus-Add-a-DBus-method-to-load-a-single-extensi.patch
 Patch31: 0001-extensions-Add-a-SESSION_MODE-extension-type.patch
-Patch32: 0001-extensionSystem-Notify-about-extension-issues-on-upd.patch
+Patch32: extension-updates.patch
 Patch33: 0001-panel-add-an-icon-to-the-ActivitiesButton.patch
 Patch34: 0001-app-Fall-back-to-window-title-instead-of-WM_CLASS.patch
 Patch35: 0001-windowMenu-Bring-back-workspaces-submenu-for-static-.patch
@@ -228,6 +228,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_datadir}/dbus-1/interfaces/org.gnome.Shell.Screenshot.xml
 %{_datadir}/dbus-1/interfaces/org.gnome.ShellSearchProvider.xml
 %{_datadir}/dbus-1/interfaces/org.gnome.ShellSearchProvider2.xml
+%{_datadir}/icons/hicolor/scalable/apps/org.gnome.Extensions.svg
+%{_datadir}/icons/hicolor/symbolic/apps/org.gnome.Extensions-symbolic.svg
 %{_userunitdir}/gnome-shell.service
 %{_userunitdir}/gnome-shell-wayland.target
 %{_userunitdir}/gnome-shell-x11.target
@@ -250,6 +252,14 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Mon Feb 01 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-29
+- Refuse to override system extensions
+  Related: #1802105
+
+* Mon Jan 25 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-28
+- Backport extension updates support
+  Related: #1802105
+
 * Thu Jan 14 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-27
 - Default to printing JS backtrace on segfaults
   Resolves: #1883868
