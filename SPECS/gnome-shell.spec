@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        19%{?dist}
+Release:        29%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -24,14 +24,18 @@ Patch16: 0001-data-install-process-working.svg-to-filesystem.patch
 Patch17: 0001-loginDialog-make-info-messages-themed.patch
 Patch18: 0001-gdm-add-AuthList-control.patch
 Patch19: 0002-gdmUtil-enable-support-for-GDM-s-ChoiceList-PAM-exte.patch
+Patch20: wake-up-on-deactivate.patch
+Patch21: caps-lock-warning.patch
 
 # Misc.
 Patch30: 0001-shellDBus-Add-a-DBus-method-to-load-a-single-extensi.patch
 Patch31: 0001-extensions-Add-a-SESSION_MODE-extension-type.patch
-Patch32: 0001-extensionSystem-Notify-about-extension-issues-on-upd.patch
+Patch32: extension-updates.patch
 Patch33: 0001-panel-add-an-icon-to-the-ActivitiesButton.patch
 Patch34: 0001-app-Fall-back-to-window-title-instead-of-WM_CLASS.patch
 Patch35: 0001-windowMenu-Bring-back-workspaces-submenu-for-static-.patch
+Patch36: 0001-shell-app-Handle-workspace-from-startup-notification.patch
+Patch37: 0001-main-Dump-stack-on-segfaults-by-default.patch
 Patch38: 0001-appDisplay-Show-full-app-name-on-hover.patch
 Patch39: horizontal-workspace-support.patch
 Patch40: 0001-animation-fix-unintentional-loop-while-polkit-dialog.patch
@@ -46,10 +50,12 @@ Patch48: 0001-padOsd-Re-query-action-labels-after-mode-switches.patch
 Patch49: 0001-Do-not-change-Wacom-LEDs-through-g-s-d.patch
 Patch50: 0001-st-texture-cache-Cancel-pending-requests-on-icon-the.patch
 Patch51: introspect-backports.patch
+Patch52: 0001-popupMenu-Handle-keypress-if-numlock-is-enabled.patch
 
 # Backport JS invalid access warnings (#1651894, #1663171, #1642482, #1637622)
 Patch54: fix-invalid-access-warnings.patch
 Patch55: more-spurious-allocation-warnings.patch
+Patch56: fix-some-js-warnings.patch
 
 # Backport performance fixes under load (#1820760)
 Patch60: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
@@ -58,6 +64,12 @@ Patch62: 0003-shell-app-system-Monitor-for-icon-theme-changes.patch
 Patch63: 0004-global-force-fsync-to-worker-thread-when-saving-stat.patch
 Patch64: 0005-app-cache-add-ShellAppCache-for-GAppInfo-caching.patch
 Patch65: 0006-js-Always-use-AppSystem-to-lookup-apps.patch
+
+# Stop screen recording on monitor changes (#1705392)
+Patch70: 0001-screencast-Stop-recording-when-screen-size-or-resour.patch
+
+# Backport OSK fixes (#1871041)
+Patch75: osk-fixes.patch
 
 # suspend/resume fix on nvidia (#1663440)
 Patch10001: 0001-background-refresh-after-suspend-on-wayland.patch
@@ -216,6 +228,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_datadir}/dbus-1/interfaces/org.gnome.Shell.Screenshot.xml
 %{_datadir}/dbus-1/interfaces/org.gnome.ShellSearchProvider.xml
 %{_datadir}/dbus-1/interfaces/org.gnome.ShellSearchProvider2.xml
+%{_datadir}/icons/hicolor/scalable/apps/org.gnome.Extensions.svg
+%{_datadir}/icons/hicolor/symbolic/apps/org.gnome.Extensions-symbolic.svg
 %{_userunitdir}/gnome-shell.service
 %{_userunitdir}/gnome-shell-wayland.target
 %{_userunitdir}/gnome-shell-x11.target
@@ -238,6 +252,50 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Mon Feb 01 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-29
+- Refuse to override system extensions
+  Related: #1802105
+
+* Mon Jan 25 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-28
+- Backport extension updates support
+  Related: #1802105
+
+* Thu Jan 14 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-27
+- Default to printing JS backtrace on segfaults
+  Resolves: #1883868
+
+* Wed Jan 13 2021 Carlos Garnacho <cgarnach@redhat.com> - 3.32.2-26
+- Backport OSK fixes
+  Resolves: #1871041
+
+* Tue Jan 12 2021 Jonas Ådahl <jadahl@redhat.com> - 3.32.2-25
+- Stop screen recording on monitor changes
+  Resolves: #1705392
+
+* Thu Jan 07 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-24
+- Handle workspace from startup notification
+  Resolves: #1671761
+
+* Tue Jan 05 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-23
+- Work around aggressive garbage collection
+  Related: #1881312
+
+* Fri Oct 23 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-22
+- Wake up lock screen when deactivated programmatically
+  Resolves: #1854290
+- Backport better caps-lock warning
+  Resolves: #1861357
+- Fix more (harmless) JS warnings
+  Resolves: #1881312
+
+* Thu Oct 01 2020 Michael Catanzaro <mcatanzaro@redhat.com> - 3.32.2-21
+- Fix JS warning in AuthList downstream patch
+  Resolves: #1860946
+
+* Thu Jul 30 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-20
+- Fix popupMenu keynav when NumLock is active
+  Resolves: #1840080
+
 * Mon Jun 15 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.2-19
 - Fix last backport
   Resolves: #1847051
