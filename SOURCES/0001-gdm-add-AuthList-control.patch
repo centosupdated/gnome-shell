@@ -100,7 +100,7 @@ index 000000000..fc1c3d6e4
 +});
 +Signals.addSignalMethods(AuthListItem.prototype);
 +
-+const AuthList = new Lang.Class({
++var AuthList = new Lang.Class({
 +    Name: 'AuthList',
 +
 +    _init() {
