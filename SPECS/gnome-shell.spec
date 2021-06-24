@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        30%{?dist}
+Release:        33%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -26,6 +26,9 @@ Patch18: 0001-gdm-add-AuthList-control.patch
 Patch19: 0002-gdmUtil-enable-support-for-GDM-s-ChoiceList-PAM-exte.patch
 Patch20: wake-up-on-deactivate.patch
 Patch21: caps-lock-warning.patch
+Patch22: gdm-networking.patch
+Patch23: 0001-shellEntry-Disconnect-handler-on-destroy.patch
+Patch24: fix-login-lock-screen.patch
 
 # Misc.
 Patch30: 0001-shellDBus-Add-a-DBus-method-to-load-a-single-extensi.patch
@@ -253,9 +256,23 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
-* Mon Feb 22 2021 Carlos Garnacho <cgarnach@redhat.com> - 3.32.2-30
+* Mon Jun 14 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-33
+- Fix warnings on unlock
+  Resolves: #1971534
+- Fix gdm lock screen
+  Resolves: #1971507
+
+* Thu Jun 10 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-32
+- Fix network secret requests on login screen
+  Related: #1935261
+
+* Wed Jun 09 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-31
 - Backport of touch mode
-  Resolves: #1833787
+  Resolves: #1937866
+
+* Tue Jun 08 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-30
+- Do not disable network actions on login screen
+  Resolves: #1935261
 
 * Mon Feb 01 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-29
 - Refuse to override system extensions
