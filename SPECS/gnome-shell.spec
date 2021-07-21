@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        34%{?dist}
+Release:        35%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -54,6 +54,7 @@ Patch49: 0001-Do-not-change-Wacom-LEDs-through-g-s-d.patch
 Patch50: 0001-st-texture-cache-Cancel-pending-requests-on-icon-the.patch
 Patch51: introspect-backports.patch
 Patch52: 0001-popupMenu-Handle-keypress-if-numlock-is-enabled.patch
+Patch53: 0001-theme-Update-window-preview-style.patch
 
 # Backport JS invalid access warnings (#1651894, #1663171, #1642482, #1637622)
 Patch54: fix-invalid-access-warnings.patch
@@ -258,6 +259,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Tue Jul 13 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-35
+- Improve style of window preview close buttons
+  Resolves: #1981420
+
 * Mon Jul 12 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-34
 - Add PolicyKit-authentication-agent virtual provides
   Resolves: #1978287
