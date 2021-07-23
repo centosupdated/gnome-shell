@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        35%{?dist}
+Release:        36%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -29,6 +29,10 @@ Patch21: caps-lock-warning.patch
 Patch22: gdm-networking.patch
 Patch23: 0001-shellEntry-Disconnect-handler-on-destroy.patch
 Patch24: fix-login-lock-screen.patch
+Patch25: 0001-shellEntry-Determine-if-password-entry-from-content-.patch
+Patch26: 0002-shellEntry-Give-password-menu-item-text-when-it-s-cr.patch
+Patch27: 0003-shellEntry-Handle-password-item-from-dedication-func.patch
+Patch28: 0004-shellEntry-Support-lockdown-of-Show-Text-menu-in-pas.patch
 
 # Misc.
 Patch30: 0001-shellDBus-Add-a-DBus-method-to-load-a-single-extensi.patch
@@ -89,9 +93,9 @@ Patch10004: 0004-background-refresh-background-on-gl-video-memory-pur.patch
 %define gobject_introspection_version 1.49.1
 %define gjs_version 1.54.0
 %define gtk3_version 3.15.0
-%define mutter_version 3.32
+%define mutter_version 3.32.2-57
 %define polkit_version 0.100
-%define gsettings_desktop_schemas_version 3.32.0-3
+%define gsettings_desktop_schemas_version 3.32.0-6
 %define ibus_version 1.5.2
 %define gnome_bluetooth_version 1:3.9.0
 %define gstreamer_version 1.4.5
@@ -259,6 +263,12 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Tue Jul 20 2021 Ray Strode <rstrode@redhat.com> - 3.32.2-36
+- Add ability to lock down password showing
+  Resolves: #1770302
+- Add requires on newer mutter version
+  Related: #1937866
+
 * Tue Jul 13 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-35
 - Improve style of window preview close buttons
   Resolves: #1981420
