@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        36%{?dist}
+Release:        38%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -33,6 +33,7 @@ Patch25: 0001-shellEntry-Determine-if-password-entry-from-content-.patch
 Patch26: 0002-shellEntry-Give-password-menu-item-text-when-it-s-cr.patch
 Patch27: 0003-shellEntry-Handle-password-item-from-dedication-func.patch
 Patch28: 0004-shellEntry-Support-lockdown-of-Show-Text-menu-in-pas.patch
+Patch29: 0005-shellEntry-Only-mask-text-in-password-entries.patch
 
 # Misc.
 Patch30: 0001-shellDBus-Add-a-DBus-method-to-load-a-single-extensi.patch
@@ -59,11 +60,12 @@ Patch50: 0001-st-texture-cache-Cancel-pending-requests-on-icon-the.patch
 Patch51: introspect-backports.patch
 Patch52: 0001-popupMenu-Handle-keypress-if-numlock-is-enabled.patch
 Patch53: 0001-theme-Update-window-preview-style.patch
+Patch54: warn-less.patch
 
 # Backport JS invalid access warnings (#1651894, #1663171, #1642482, #1637622)
-Patch54: fix-invalid-access-warnings.patch
-Patch55: more-spurious-allocation-warnings.patch
-Patch56: fix-some-js-warnings.patch
+Patch55: fix-invalid-access-warnings.patch
+Patch56: more-spurious-allocation-warnings.patch
+Patch57: fix-some-js-warnings.patch
 
 # Backport performance fixes under load (#1820760)
 Patch60: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
@@ -263,6 +265,14 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Thu Jul 29 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-38
+- Only mask text in password entries
+  Resolves: #1987233
+
+* Wed Jul 28 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-37
+- Only warn once when not running under GDM
+  Resolves: #1980661
+
 * Tue Jul 20 2021 Ray Strode <rstrode@redhat.com> - 3.32.2-36
 - Add ability to lock down password showing
   Resolves: #1770302
