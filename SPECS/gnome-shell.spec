@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        38%{?dist}
+Release:        39%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -265,6 +265,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Wed Aug 25 2021 Ray Strode <rstrode@redhat.com> - 3.32.2-39
+- Allow extensions on the login screen
+  Related: #1651378
+
 * Thu Jul 29 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-38
 - Only mask text in password entries
   Resolves: #1987233
