@@ -1,0 +1,32 @@
+From e777eb5b4529a048374e3cca8c5a9ad8ca2ea860 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
+Date: Tue, 29 Jun 2021 20:13:00 +0200
+Subject: [PATCH] boxpointer: Handle non-widget source actors
+
+There is no convincing reason why source actors must be widgets,
+so lift that restriction.
+
+Part-of: <https://gitlab.gnome.org/GNOME/gnome-shell/-/merge_requests/1903>
+---
+ js/ui/boxpointer.js | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/js/ui/boxpointer.js b/js/ui/boxpointer.js
+index 47f718a84..faee17e98 100644
+--- a/js/ui/boxpointer.js
++++ b/js/ui/boxpointer.js
+@@ -444,8 +444,9 @@ var BoxPointer = new Lang.Class({
+         let alignment = this._arrowAlignment;
+ 
+         // Position correctly relative to the sourceActor
+-        let sourceNode = sourceActor.get_theme_node();
+-        let sourceContentBox = sourceNode.get_content_box(sourceActor.get_allocation_box());
++        let sourceContentBox = sourceActor instanceof St.Widget
++            ? sourceActor.get_theme_node().get_content_box(sourceActor.get_allocation_box())
++            : sourceActor.get_allocation_box();
+         let sourceAllocation = Shell.util_get_transformed_allocation(sourceActor);
+         let sourceCenterX = sourceAllocation.x1 + sourceContentBox.x1 + (sourceContentBox.x2 - sourceContentBox.x1) * this._sourceAlignment;
+         let sourceCenterY = sourceAllocation.y1 + sourceContentBox.y1 + (sourceContentBox.y2 - sourceContentBox.y1) * this._sourceAlignment;
+-- 
+2.31.1
+

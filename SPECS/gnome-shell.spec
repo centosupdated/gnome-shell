@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.28.3
-Release:        33%{?dist}
+Release:        34%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -110,6 +110,7 @@ Patch92: 0002-panelMenu-Add-a-destroy-handler-to-panel-menu.patch
 Patch93: 0003-panel-Handle-window-getting-removed-that-was-never-a.patch
 Patch94: 0004-overview-Initialize-activationTime-variable.patch
 Patch95: 0005-weather-Don-t-spew-messages-when-geolocation-is-unav.patch
+Patch96: 0001-boxpointer-Handle-non-widget-source-actors.patch
 
 %define libcroco_version 0.6.8
 %define eds_version 3.17.2
@@ -324,6 +325,10 @@ glib-compile-schemas --allow-any-name %{_datadir}/glib-2.0/schemas &> /dev/null 
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Wed Jul 14 2021 Florian Müllner <fmuellner@redhat.com> - 3.29.3-34
+- Fix another JS warning
+  Resolves: #1860445
+
 * Thu Jan 21 2021 Florian Müllner <fmuellner@redhat.com> - 3.28.3-33
 - Guard against StWidget crash
   Resolves: #1861428
