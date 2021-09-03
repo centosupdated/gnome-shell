@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        39%{?dist}
+Release:        40%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -87,6 +87,12 @@ Patch10001: 0001-background-refresh-after-suspend-on-wayland.patch
 Patch10002: 0002-background-rebuild-background-not-just-animation-on-.patch
 Patch10003: 0003-st-texture-cache-purge-on-resume.patch
 Patch10004: 0004-background-refresh-background-on-gl-video-memory-pur.patch
+
+# Allow login screen extensions (#1651378)
+Patch20001: 0001-extensionSystem-Handle-added-or-removed-sessionMode-.patch
+Patch20002: 0002-extensionSystem-Get-rid-of-_enabled-boolean-optimiza.patch
+Patch20003: 0003-extensionSystem-Allow-extensions-to-run-on-the-login.patch
+Patch20004: 0004-sessionMode-Allow-extensions-at-the-login-and-unlock.patch
 
 %define libcroco_version 0.6.8
 %define eds_version 3.17.2
@@ -265,6 +271,11 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Tue Aug 31 2021 Ray Strode <rstrode@redhat.com> - 3.32.2-40
+- Add bugs introduced in backport for #1651378
+  Related: #1999758
+- Tidy up patch list a bit
+
 * Wed Aug 25 2021 Ray Strode <rstrode@redhat.com> - 3.32.2-39
 - Allow extensions on the login screen
   Related: #1651378
