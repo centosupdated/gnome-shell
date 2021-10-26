@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        40%{?dist}
+Release:        42%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -61,11 +61,12 @@ Patch51: introspect-backports.patch
 Patch52: 0001-popupMenu-Handle-keypress-if-numlock-is-enabled.patch
 Patch53: 0001-theme-Update-window-preview-style.patch
 Patch54: warn-less.patch
+Patch55: 0001-networkAgent-add-support-for-SAE-secrets.patch
 
 # Backport JS invalid access warnings (#1651894, #1663171, #1642482, #1637622)
-Patch55: fix-invalid-access-warnings.patch
-Patch56: more-spurious-allocation-warnings.patch
-Patch57: fix-some-js-warnings.patch
+Patch57: fix-invalid-access-warnings.patch
+Patch58: more-spurious-allocation-warnings.patch
+Patch59: fix-some-js-warnings.patch
 
 # Backport performance fixes under load (#1820760)
 Patch60: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
@@ -271,9 +272,13 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
-* Tue Aug 31 2021 Ray Strode <rstrode@redhat.com> - 3.32.2-40
+* Wed Oct 20 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-42
+- Backport WPA3 support
+  Resolves: #1924593
+
+* Tue Aug 31 2021 Ray Strode <rstrode@redhat.com> - 3.32.2-41
 - Add bugs introduced in backport for #1651378
-  Related: #1999758
+  Related: #2000918
 - Tidy up patch list a bit
 
 * Wed Aug 25 2021 Ray Strode <rstrode@redhat.com> - 3.32.2-39
