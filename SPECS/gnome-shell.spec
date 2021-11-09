@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        30%{?dist}
+Release:        40%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -26,6 +26,14 @@ Patch18: 0001-gdm-add-AuthList-control.patch
 Patch19: 0002-gdmUtil-enable-support-for-GDM-s-ChoiceList-PAM-exte.patch
 Patch20: wake-up-on-deactivate.patch
 Patch21: caps-lock-warning.patch
+Patch22: gdm-networking.patch
+Patch23: 0001-shellEntry-Disconnect-handler-on-destroy.patch
+Patch24: fix-login-lock-screen.patch
+Patch25: 0001-shellEntry-Determine-if-password-entry-from-content-.patch
+Patch26: 0002-shellEntry-Give-password-menu-item-text-when-it-s-cr.patch
+Patch27: 0003-shellEntry-Handle-password-item-from-dedication-func.patch
+Patch28: 0004-shellEntry-Support-lockdown-of-Show-Text-menu-in-pas.patch
+Patch29: 0005-shellEntry-Only-mask-text-in-password-entries.patch
 
 # Misc.
 Patch30: 0001-shellDBus-Add-a-DBus-method-to-load-a-single-extensi.patch
@@ -51,11 +59,13 @@ Patch49: 0001-Do-not-change-Wacom-LEDs-through-g-s-d.patch
 Patch50: 0001-st-texture-cache-Cancel-pending-requests-on-icon-the.patch
 Patch51: introspect-backports.patch
 Patch52: 0001-popupMenu-Handle-keypress-if-numlock-is-enabled.patch
+Patch53: 0001-theme-Update-window-preview-style.patch
+Patch54: warn-less.patch
 
 # Backport JS invalid access warnings (#1651894, #1663171, #1642482, #1637622)
-Patch54: fix-invalid-access-warnings.patch
-Patch55: more-spurious-allocation-warnings.patch
-Patch56: fix-some-js-warnings.patch
+Patch55: fix-invalid-access-warnings.patch
+Patch56: more-spurious-allocation-warnings.patch
+Patch57: fix-some-js-warnings.patch
 
 # Backport performance fixes under load (#1820760)
 Patch60: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
@@ -78,6 +88,12 @@ Patch10002: 0002-background-rebuild-background-not-just-animation-on-.patch
 Patch10003: 0003-st-texture-cache-purge-on-resume.patch
 Patch10004: 0004-background-refresh-background-on-gl-video-memory-pur.patch
 
+# Allow login screen extensions (#1651378)
+Patch20001: 0001-extensionSystem-Handle-added-or-removed-sessionMode-.patch
+Patch20002: 0002-extensionSystem-Get-rid-of-_enabled-boolean-optimiza.patch
+Patch20003: 0003-extensionSystem-Allow-extensions-to-run-on-the-login.patch
+Patch20004: 0004-sessionMode-Allow-extensions-at-the-login-and-unlock.patch
+
 %define libcroco_version 0.6.8
 %define eds_version 3.17.2
 %define gnome_desktop_version 3.7.90
@@ -85,9 +101,9 @@ Patch10004: 0004-background-refresh-background-on-gl-video-memory-pur.patch
 %define gobject_introspection_version 1.49.1
 %define gjs_version 1.54.0
 %define gtk3_version 3.15.0
-%define mutter_version 3.32
+%define mutter_version 3.32.2-57
 %define polkit_version 0.100
-%define gsettings_desktop_schemas_version 3.32.0-3
+%define gsettings_desktop_schemas_version 3.32.0-6
 %define ibus_version 1.5.2
 %define gnome_bluetooth_version 1:3.9.0
 %define gstreamer_version 1.4.5
@@ -176,6 +192,8 @@ Requires:       bolt%{?_isa}
 # Needed for launching flatpak apps etc
 Requires:       xdg-desktop-portal-gtk
 
+Provides:       PolicyKit-authentication-agent = %{version}-%{release}
+
 %description
 GNOME Shell provides core user interface functions for the GNOME 3 desktop,
 like switching to windows and launching applications. GNOME Shell takes
@@ -253,9 +271,54 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
-* Mon Feb 22 2021 Carlos Garnacho <cgarnach@redhat.com> - 3.32.2-30
+* Tue Aug 31 2021 Ray Strode <rstrode@redhat.com> - 3.32.2-40
+- Add bugs introduced in backport for #1651378
+  Related: #1999758
+- Tidy up patch list a bit
+
+* Wed Aug 25 2021 Ray Strode <rstrode@redhat.com> - 3.32.2-39
+- Allow extensions on the login screen
+  Related: #1651378
+
+* Thu Jul 29 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-38
+- Only mask text in password entries
+  Resolves: #1987233
+
+* Wed Jul 28 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-37
+- Only warn once when not running under GDM
+  Resolves: #1980661
+
+* Tue Jul 20 2021 Ray Strode <rstrode@redhat.com> - 3.32.2-36
+- Add ability to lock down password showing
+  Resolves: #1770302
+- Add requires on newer mutter version
+  Related: #1937866
+
+* Tue Jul 13 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-35
+- Improve style of window preview close buttons
+  Resolves: #1981420
+
+* Mon Jul 12 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-34
+- Add PolicyKit-authentication-agent virtual provides
+  Resolves: #1978287
+
+* Mon Jun 14 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-33
+- Fix warnings on unlock
+  Resolves: #1971534
+- Fix gdm lock screen
+  Resolves: #1971507
+
+* Thu Jun 10 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-32
+- Fix network secret requests on login screen
+  Related: #1935261
+
+* Wed Jun 09 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-31
 - Backport of touch mode
-  Resolves: #1833787
+  Resolves: #1937866
+
+* Tue Jun 08 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-30
+- Do not disable network actions on login screen
+  Resolves: #1935261
 
 * Mon Feb 01 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-29
 - Refuse to override system extensions
