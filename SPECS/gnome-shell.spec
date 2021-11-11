@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        42%{?dist}
+Release:        43%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -94,6 +94,9 @@ Patch20001: 0001-extensionSystem-Handle-added-or-removed-sessionMode-.patch
 Patch20002: 0002-extensionSystem-Get-rid-of-_enabled-boolean-optimiza.patch
 Patch20003: 0003-extensionSystem-Allow-extensions-to-run-on-the-login.patch
 Patch20004: 0004-sessionMode-Allow-extensions-at-the-login-and-unlock.patch
+
+# CVE-2020-17489
+Patch30001: 0001-loginDialog-Reset-auth-prompt-on-vt-switch-before-fa.patch
 
 %define libcroco_version 0.6.8
 %define eds_version 3.17.2
@@ -272,6 +275,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Thu Oct 21 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-43
+- Backport fix for CVE-2020-17489
+  Resolves: #1874259
+
 * Wed Oct 20 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-42
 - Backport WPA3 support
   Resolves: #1924593
