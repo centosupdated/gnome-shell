@@ -1,0 +1,35 @@
+From 5033596c01e1d8fcdc9bd64a575a44f423b1ac51 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
+Date: Wed, 27 Oct 2021 15:18:20 +0200
+Subject: [PATCH] welcomeDialog: Adapt dialog title
+
+Use RHEL branding instead of the upstream GNOME XX one.
+---
+ js/ui/welcomeDialog.js | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)
+
+diff --git a/js/ui/welcomeDialog.js b/js/ui/welcomeDialog.js
+index 9d99f0035..17e2a277c 100644
+--- a/js/ui/welcomeDialog.js
++++ b/js/ui/welcomeDialog.js
+@@ -3,7 +3,6 @@
+ 
+ const { Clutter, GObject, Shell, St } = imports.gi;
+ 
+-const Config = imports.misc.config;
+ const Dialog = imports.ui.dialog;
+ const Main = imports.ui.main;
+ const ModalDialog = imports.ui.modalDialog;
+@@ -32,8 +31,7 @@ class WelcomeDialog extends ModalDialog.ModalDialog {
+     }
+ 
+     _buildLayout() {
+-        const [majorVersion] = Config.PACKAGE_VERSION.split('.');
+-        const title = _('Welcome to GNOME %s').format(majorVersion);
++        const title = _('Welcome to Red Hat Enterprise Linux');
+         const description = _('If you want to learn your way around, check out the tour.');
+         const content = new Dialog.MessageDialogContent({ title, description });
+ 
+-- 
+2.32.0
+
