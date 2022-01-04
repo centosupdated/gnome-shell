@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        43%{?dist}
+Release:        44%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -275,6 +275,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Fri Nov 26 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-44
+- Fix more JS warnings
+  Resolves: #2025940
+
 * Thu Oct 21 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-43
 - Backport fix for CVE-2020-17489
   Resolves: #1874259
