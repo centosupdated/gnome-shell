@@ -1,7 +1,7 @@
 %global tarball_version %%(echo %{version} | tr '~' '.')
 
 Name:           gnome-shell
-Version:        40.6
+Version:        40.7
 Release:        1%{?dist}
 Summary:        Window management and application launching for GNOME
 
@@ -254,6 +254,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/gnome-shell.1*
 
 %changelog
+* Mon Dec 13 2021 Florian Müllner <fmuellner@redhat.com> - 40.7-1
+- Update to 40.7
+  Resolves: #2031655
+
 * Thu Nov 04 2021 Florian Müllner <fmuellner@redhat.com> - 40.6-1
 - Update to 40.6
 - Work around crashy tear down
