@@ -1,8 +1,8 @@
 %global tarball_version %%(echo %{version} | tr '~' '.')
 
 Name:           gnome-shell
-Version:        40.7
-Release:        1%{?dist}
+Version:        40.8
+Release:        3%{?dist}
 Summary:        Window management and application launching for GNOME
 
 License:        GPLv2+
@@ -254,6 +254,19 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/gnome-shell.1*
 
 %changelog
+* Tue Feb 08 2022 Ray Strode <rstrode@redhat.com> - 40.8-3
+- Backport latest, working, version of ChoiceList extension
+- Regenerate stylesheet patch
+  Related: #1993954
+
+* Thu Jan 27 2022 Florian Müllner <fmuellner@redhat.com> - 40.8-2
+- Do not hardcode OS name in welcome dialog
+  Resolves: #2044040
+
+* Mon Jan 17 2022 Florian Müllner <fmuellner@redhat.com> - 40.8-1
+- Update to 40.8
+  Resolves: #2040061
+
 * Mon Dec 13 2021 Florian Müllner <fmuellner@redhat.com> - 40.7-1
 - Update to 40.7
   Resolves: #2031655
