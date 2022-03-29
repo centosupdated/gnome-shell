@@ -1,7 +1,7 @@
-From 43d6305bfbe079a3bf80a96d40a3a176c165ef7a Mon Sep 17 00:00:00 2001
+From 530964cc6e5db02633434853debd96069dc2b8d8 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Marco=20Trevisan=20=28Trevi=C3=B1o=29?= <mail@3v1n0.net>
 Date: Thu, 23 May 2019 06:12:56 +0200
-Subject: [PATCH 1/5] realmd: Set login format to null on start and update if
+Subject: [PATCH 1/6] realmd: Set login format to null on start and update if
  invalid
 
 We were checking an undefined property but that would lead to a a warning.
@@ -35,13 +35,13 @@ index 50f3c5899..04cd99787 100644
  
          this._updateLoginFormat();
 -- 
-2.21.1
+2.33.1
 
 
-From 80836cd1ea4ef5d69a35bdfd7931b0e2c202f5b3 Mon Sep 17 00:00:00 2001
+From 988e4b58d64fbf87f0c497315ff2506b269ff7c9 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Tue, 9 Jun 2020 19:42:21 +0200
-Subject: [PATCH 2/5] popupMenu: Guard against non-menu-item children
+Subject: [PATCH 2/6] popupMenu: Guard against non-menu-item children
 
 This avoid a harmless but annoying warning.
 ---
@@ -63,13 +63,13 @@ index 44818533a..b5115d7f7 100644
          });
      }
 -- 
-2.21.1
+2.33.1
 
 
-From f0af67381cf0fb9a9ab766fa6b3d3e6ff5707122 Mon Sep 17 00:00:00 2001
+From 609a8e22e67b63da1e35167d8511400f22641368 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Tue, 9 Jun 2020 19:48:06 +0200
-Subject: [PATCH 3/5] st/shadow: Check pipeline when painting
+Subject: [PATCH 3/6] st/shadow: Check pipeline when painting
 
 We shouldn't simply assume that st_shadow_helper_update() has been
 called before paint() or that the pipeline was created successfully.
@@ -98,13 +98,13 @@ index f3a22f034..7665de755 100644
 +                                   paint_opacity);
  }
 -- 
-2.21.1
+2.33.1
 
 
-From a500f3c59a485755b8361e8f4dd48f8df4af95ba Mon Sep 17 00:00:00 2001
+From b57d6efccbeb139d6c7c1894f83caa7a26fd6bad Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Tue, 5 Jan 2021 21:42:24 +0100
-Subject: [PATCH 4/5] viewSelector: Don't set page parent during construction
+Subject: [PATCH 4/6] viewSelector: Don't set page parent during construction
 
 gjs now aggressively garbage-collects objects that fall out of scope,
 sometimes too aggressively:
@@ -147,13 +147,13 @@ index 77146552d..6529ac9a5 100644
              Main.ctrlAltTabManager.addGroup(params.a11yFocus, name, a11yIcon);
          else
 -- 
-2.21.1
+2.33.1
 
 
-From a53d1a74fed3aee896a6930130bd7e3a39a24255 Mon Sep 17 00:00:00 2001
+From 0c76c91c3d16c8386a242daf367d66057364a5d1 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Fri, 23 Oct 2020 23:44:48 +0200
-Subject: [PATCH 5/5] workspacesView: Don't set up MetaLater when unparented
+Subject: [PATCH 5/6] workspacesView: Don't set up MetaLater when unparented
 
 We already do the check in the later handler, but if we got
 unparented because the actor is destroyed, then the call to
@@ -178,5 +178,46 @@ index e302296a6..3270900b2 100644
              let newParent = this.actor.get_parent();
              if (!newParent)
 -- 
-2.21.1
+2.33.1
+
+
+From 4ba01f2fdada7e4b059a0f57a99dc3ff2ddfa8f8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
+Date: Fri, 26 Nov 2021 17:28:54 +0100
+Subject: [PATCH 6/6] workspacesView: Remove later on destroy
+
+We are careful not to schedule the later when the actor is destroyed,
+however it is possible that one is still pending at that point (namely
+if the actor was never shown).
+---
+ js/ui/workspacesView.js | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/js/ui/workspacesView.js b/js/ui/workspacesView.js
+index 3270900b2..9dc05fca7 100644
+--- a/js/ui/workspacesView.js
++++ b/js/ui/workspacesView.js
+@@ -449,6 +449,11 @@ var WorkspacesDisplay = class {
+         this.actor._delegate = this;
+         this.actor.connect('notify::allocation', this._updateWorkspacesActualGeometry.bind(this));
+         this.actor.connect('parent-set', this._parentSet.bind(this));
++        this.actor.connect('destroy', () => {
++            if (this._laterId)
++                Meta.later_remove(this._laterId);
++            this._laterId = 0;
++        });
+ 
+         let clickAction = new Clutter.ClickAction();
+         clickAction.connect('clicked', action => {
+@@ -718,7 +723,7 @@ var WorkspacesDisplay = class {
+         if (!this.actor.get_parent())
+             return;
+ 
+-        Meta.later_add(Meta.LaterType.BEFORE_REDRAW, () => {
++        this._laterId = Meta.later_add(Meta.LaterType.BEFORE_REDRAW, () => {
+             let newParent = this.actor.get_parent();
+             if (!newParent)
+                 return;
+-- 
+2.33.1
 

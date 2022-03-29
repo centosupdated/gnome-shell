@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        40%{?dist}
+Release:        44%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -61,11 +61,12 @@ Patch51: introspect-backports.patch
 Patch52: 0001-popupMenu-Handle-keypress-if-numlock-is-enabled.patch
 Patch53: 0001-theme-Update-window-preview-style.patch
 Patch54: warn-less.patch
+Patch55: 0001-networkAgent-add-support-for-SAE-secrets.patch
 
 # Backport JS invalid access warnings (#1651894, #1663171, #1642482, #1637622)
-Patch55: fix-invalid-access-warnings.patch
-Patch56: more-spurious-allocation-warnings.patch
-Patch57: fix-some-js-warnings.patch
+Patch57: fix-invalid-access-warnings.patch
+Patch58: more-spurious-allocation-warnings.patch
+Patch59: fix-some-js-warnings.patch
 
 # Backport performance fixes under load (#1820760)
 Patch60: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
@@ -93,6 +94,9 @@ Patch20001: 0001-extensionSystem-Handle-added-or-removed-sessionMode-.patch
 Patch20002: 0002-extensionSystem-Get-rid-of-_enabled-boolean-optimiza.patch
 Patch20003: 0003-extensionSystem-Allow-extensions-to-run-on-the-login.patch
 Patch20004: 0004-sessionMode-Allow-extensions-at-the-login-and-unlock.patch
+
+# CVE-2020-17489
+Patch30001: 0001-loginDialog-Reset-auth-prompt-on-vt-switch-before-fa.patch
 
 %define libcroco_version 0.6.8
 %define eds_version 3.17.2
@@ -271,9 +275,21 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
-* Tue Aug 31 2021 Ray Strode <rstrode@redhat.com> - 3.32.2-40
+* Fri Nov 26 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-44
+- Fix more JS warnings
+  Resolves: #2025940
+
+* Thu Oct 21 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-43
+- Backport fix for CVE-2020-17489
+  Resolves: #1874259
+
+* Wed Oct 20 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-42
+- Backport WPA3 support
+  Resolves: #1924593
+
+* Tue Aug 31 2021 Ray Strode <rstrode@redhat.com> - 3.32.2-41
 - Add bugs introduced in backport for #1651378
-  Related: #1999758
+  Related: #2000918
 - Tidy up patch list a bit
 
 * Wed Aug 25 2021 Ray Strode <rstrode@redhat.com> - 3.32.2-39
