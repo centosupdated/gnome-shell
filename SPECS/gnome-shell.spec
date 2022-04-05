@@ -1,18 +1,22 @@
 %global tarball_version %%(echo %{version} | tr '~' '.')
 
 Name:           gnome-shell
-Version:        40.8
-Release:        3%{?dist}
+Version:        40.9
+Release:        2%{?dist}
 Summary:        Window management and application launching for GNOME
 
 License:        GPLv2+
 URL:            https://wiki.gnome.org/Projects/GnomeShell
 Source0: http://download.gnome.org/sources/gnome-shell/40/%{name}-%{tarball_version}.tar.xz
 
-# Replace Epiphany with Firefox in the default favourite apps list
+Recommends:     gnome-shell-extension-background-logo
+
+# Replace Epiphany with Firefox in the default favourite apps list, etc
+# and enable background extension by default
 Patch1: gnome-shell-favourite-apps-firefox.patch
 Patch2: gnome-shell-favourite-apps-yelp.patch
 Patch3: gnome-shell-favourite-apps-terminal.patch
+Patch4: gnome-shell-enabled-extensions-background-logos.patch
 
 # GDM/Lock stuff
 Patch10: 0001-screenShield-unblank-when-inserting-smartcard.patch
@@ -254,6 +258,14 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/gnome-shell.1*
 
 %changelog
+* Mon Feb 28 2022 Ray Strode <rstrode@redhat.com> - 40.9-2
+- Depend on and use background extension
+  Related: #2057150
+
+* Tue Feb 22 2022 Florian Müllner <fmuellner@redhat.com> - 40.9-1
+- Update to 40.9
+  Resolves: #2056411
+
 * Tue Feb 08 2022 Ray Strode <rstrode@redhat.com> - 40.8-3
 - Backport latest, working, version of ChoiceList extension
 - Regenerate stylesheet patch
