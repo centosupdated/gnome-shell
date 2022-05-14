@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        44%{?dist}
+Release:        47%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -62,26 +62,30 @@ Patch52: 0001-popupMenu-Handle-keypress-if-numlock-is-enabled.patch
 Patch53: 0001-theme-Update-window-preview-style.patch
 Patch54: warn-less.patch
 Patch55: 0001-networkAgent-add-support-for-SAE-secrets.patch
+Patch56: 0001-main-Unset-the-right-prevFocus-actor-after-the-focus.patch
+Patch57: defend-against-corrupt-notifications.patch
+Patch58: 0001-status-volume-Hide-sliders-initially.patch
+Patch59: 0001-shell-recorder-Restore-cursor-recording.patch
 
 # Backport JS invalid access warnings (#1651894, #1663171, #1642482, #1637622)
-Patch57: fix-invalid-access-warnings.patch
-Patch58: more-spurious-allocation-warnings.patch
-Patch59: fix-some-js-warnings.patch
+Patch60: fix-invalid-access-warnings.patch
+Patch61: more-spurious-allocation-warnings.patch
+Patch62: fix-some-js-warnings.patch
 
 # Backport performance fixes under load (#1820760)
-Patch60: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
-Patch61: 0002-environment-Fix-date-conversion.patch
-Patch62: 0003-shell-app-system-Monitor-for-icon-theme-changes.patch
-Patch63: 0004-global-force-fsync-to-worker-thread-when-saving-stat.patch
-Patch64: 0005-app-cache-add-ShellAppCache-for-GAppInfo-caching.patch
-Patch65: 0006-js-Always-use-AppSystem-to-lookup-apps.patch
+Patch70: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
+Patch71: 0002-environment-Fix-date-conversion.patch
+Patch72: 0003-shell-app-system-Monitor-for-icon-theme-changes.patch
+Patch73: 0004-global-force-fsync-to-worker-thread-when-saving-stat.patch
+Patch74: 0005-app-cache-add-ShellAppCache-for-GAppInfo-caching.patch
+Patch75: 0006-js-Always-use-AppSystem-to-lookup-apps.patch
 
 # Stop screen recording on monitor changes (#1705392)
-Patch70: 0001-screencast-Stop-recording-when-screen-size-or-resour.patch
+Patch80: 0001-screencast-Stop-recording-when-screen-size-or-resour.patch
 
 # Backport OSK fixes (#1871041)
-Patch75: osk-fixes.patch
-Patch76: 0001-keyboard-Only-enable-keyboard-if-ClutterDeviceManage.patch
+Patch85: osk-fixes.patch
+Patch86: 0001-keyboard-Only-enable-keyboard-if-ClutterDeviceManage.patch
 
 # suspend/resume fix on nvidia (#1663440)
 Patch10001: 0001-background-refresh-after-suspend-on-wayland.patch
@@ -275,6 +279,20 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Wed May 11 2022 Phil Wyett <philip.wyett@kathenas.org> - 3.32.2-47
+- Restore missing cursor to screencast recordings
+  Resolves: #1993420
+
+* Wed May 11 2022 Florian Müllner <fmuellner@redhat.com> - 3.32.2-46
+- Hide volume sliders initially
+  Resolves: #1982779
+
+* Thu Apr 21 2022 Florian Müllner <fmuellner@redhat.com> - 3.32.2-45
+- Fix lock up when previous focus actor is destroyed during modal
+  Resolves: #2075231
+- Defend against corrupt notifications file
+  Resolves: #2078564
+
 * Fri Nov 26 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.2-44
 - Fix more JS warnings
   Resolves: #2025940
