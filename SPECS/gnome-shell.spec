@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        47%{?dist}
+Release:        48%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -71,6 +71,7 @@ Patch59: 0001-shell-recorder-Restore-cursor-recording.patch
 Patch60: fix-invalid-access-warnings.patch
 Patch61: more-spurious-allocation-warnings.patch
 Patch62: fix-some-js-warnings.patch
+Patch63: fix-double-disposed-backgrounds.patch
 
 # Backport performance fixes under load (#1820760)
 Patch70: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
@@ -279,6 +280,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Fri Aug 12 2022 Florian Müllner <fmuellner@redhat.com> - 3.32.2-48
+- Fix warnings on double-disposed backgrounds
+  Resolves: #2116555
+
 * Wed May 11 2022 Phil Wyett <philip.wyett@kathenas.org> - 3.32.2-47
 - Restore missing cursor to screencast recordings
   Resolves: #1993420
