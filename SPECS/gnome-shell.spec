@@ -1,8 +1,8 @@
 %global tarball_version %%(echo %{version} | tr '~' '.')
 
 Name:           gnome-shell
-Version:        40.9
-Release:        2%{?dist}
+Version:        40.10
+Release:        3%{?dist}
 Summary:        Window management and application launching for GNOME
 
 License:        GPLv2+
@@ -40,6 +40,11 @@ Patch38: add-power-profiles-menu.patch
 Patch39: 0001-status-network-Use-wwan-settings-panel-for-GSM-LTE-M.patch
 Patch40: 0001-welcomeDialog-Adapt-dialog-title.patch
 Patch41: 0001-main-Leak-the-GJS-context-and-ShellGlobal.patch
+Patch42: fix-markup-in-highlighter.patch
+Patch43: restrict-dbus-callers.patch
+Patch44: 0001-Revert-dash-Subtract-vertical-margins-from-availHeig.patch
+Patch45: 0001-status-volume-Hide-sliders-initially.patch
+Patch46: 0001-kbdA11yDialog-Use-MetaKeyboardA11yFlags.patch
 
 %define eds_version 3.33.1
 %define gnome_desktop_version 3.35.91
@@ -258,6 +263,32 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/gnome-shell.1*
 
 %changelog
+* Mon Jun 20 2022 Florian Müllner <fmuellner@redhat.com> - 40.10-3
+- Fix keyboard a11y confirmation dialog
+  Resolves: #2047644
+
+* Wed May 11 2022 Florian Müllner <fmuellner@redhat.com> - 40.10-2
+- Hide volume sliders initially
+  Related: #2052808
+
+* Tue Apr 19 2022 Florian Müllner <fmuellner@redhat.com> - 40.10-1
+- Update to 40.10
+  Related: #2066169
+
+* Tue Apr 05 2022 Florian Müllner <fmuellner@redhat.com>- 40.9-5
+- Keep new ShimMetaContext type private
+  Related: #2055366
+
+* Fri Apr 01 2022 Florian Müllner <fmuellner@redhat.com>- 40.9-4
+- Restrict D-Bus callers
+  Resolves: #2055366
+
+* Wed Mar 30 2022 Florian Müllner <fmuellner@redhat.com> - 40.9-3
+- Fix markup handling in highlighter
+  Resolves: #2049194
+- Fix warning on restacking
+  Resolves: #2053638
+
 * Mon Feb 28 2022 Ray Strode <rstrode@redhat.com> - 40.9-2
 - Depend on and use background extension
   Related: #2057150
