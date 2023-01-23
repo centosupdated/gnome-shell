@@ -2,7 +2,7 @@
 
 Name:           gnome-shell
 Version:        40.10
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Window management and application launching for GNOME
 
 License:        GPLv2+
@@ -45,6 +45,7 @@ Patch43: restrict-dbus-callers.patch
 Patch44: 0001-Revert-dash-Subtract-vertical-margins-from-availHeig.patch
 Patch45: 0001-status-volume-Hide-sliders-initially.patch
 Patch46: 0001-kbdA11yDialog-Use-MetaKeyboardA11yFlags.patch
+Patch47: 0001-introspect-Allowlist-GNOME-portal.patch
 
 %define eds_version 3.33.1
 %define gnome_desktop_version 3.35.91
@@ -263,6 +264,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/gnome-shell.1*
 
 %changelog
+* Sat Dec 17 2022 Florian Müllner <fmuellner@redhat.com> - 40.10-4
+- Allow gnome portal to access introspection API
+  Resolves: #2144743
+
 * Mon Jun 20 2022 Florian Müllner <fmuellner@redhat.com> - 40.10-3
 - Fix keyboard a11y confirmation dialog
   Resolves: #2047644
