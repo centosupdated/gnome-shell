@@ -2,7 +2,7 @@
 
 Name:           gnome-shell
 Version:        40.10
-Release:        5%{?dist}
+Release:        12%{?dist}
 Summary:        Window management and application launching for GNOME
 
 License:        GPLv2+
@@ -26,6 +26,7 @@ Patch13: 0001-loginDialog-make-info-messages-themed.patch
 Patch14: support-choicelist-extension.patch
 Patch15: gdm-networking.patch
 Patch16: login-screen-extensions.patch
+Patch17: fix-resetting-auth-prompt.patch
 
 # Misc.
 Patch30: 0001-panel-add-an-icon-to-the-ActivitiesButton.patch
@@ -45,7 +46,15 @@ Patch43: restrict-dbus-callers.patch
 Patch44: 0001-Revert-dash-Subtract-vertical-margins-from-availHeig.patch
 Patch45: 0001-status-volume-Hide-sliders-initially.patch
 Patch46: 0001-kbdA11yDialog-Use-MetaKeyboardA11yFlags.patch
-Patch47: 0001-introspect-Allowlist-GNOME-portal.patch
+Patch47: 0001-layout-Initialize-regions-unconditionally.patch
+Patch48: 0001-introspect-Allowlist-GNOME-portal.patch
+Patch49: 0001-introspect-Add-WindowsChanged-signal.patch
+Patch50: 0001-window-tracker-Emit-tracked-windows-changed-on-title.patch
+Patch51: 0001-magnifier-Request-window-relative-coordinates-for-fo.patch
+Patch52: 0001-osk-layouts-Replace-SS-extra-key-with.patch
+Patch53: 0001-po-Update-translations.patch
+Patch54: 0001-st-icon-Only-get-resource-scale-after-peeking-theme-.patch
+Patch55: 0001-window-tracker-Only-emit-tracked-windows-changed-on-.patch
 
 %define eds_version 3.33.1
 %define gnome_desktop_version 3.35.91
@@ -265,13 +274,43 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/gnome-shell.1*
 
 %changelog
-* Wed Feb 22 2023 Florian Müllner <fmuellner@redhat.com> - 40.10-5
+* Wed Feb 22 2023 Florian Müllner <fmuellner@redhat.com> - 40.10-12
 - Require xdg-desktop-portal-gnome
   Resolves: #2172524
 
-* Sat Dec 17 2022 Florian Müllner <fmuellner@redhat.com> - 40.10-4
+* Mon Feb 13 2023 Jonas Ådahl <jadahl@redhat.com> - 40.10-11
+- Backport 'WindowsChanged' regression fix
+  Resolves: #2168915
+
+* Mon Feb 13 2023 Jonas Ådahl <jadahl@redhat.com> - 40.10-10
+- Backport fix for starting headless
+  Resolves: #2116363
+
+* Tue Feb 07 2023 Florian Müllner <fmuellner@redhat.com> - 40.10-9
+- Fix resetting auth prompt
+  Resolves: #2166226
+
+* Wed Jan 25 2023 Florian Müllner <fmuellner@redhat.com> - 40.10-8
+- Update translations
+  Resolves: #2131801
+
+* Wed Jan 25 2023 Florian Müllner <fmuellner@redhat.com> - 40.10-7
+- Use "ẞ" instead of "SS" in on-screen keyboard
+  Resolves: #2019420
+
+* Wed Jan 18 2023 Florian Müllner <fmuellner@redhat.com> - 40.10-6
+- Request window-relative coordinates in focus tracker
+  Resolves: #2009350
+
+* Fri Dec 02 2022 Jonas Ådahl <jadahl@redhat.com> - 40.10-5
+- Backport 'WindowsChanged' introspect signal
+  Related: #2148362
+
+* Wed Nov 23 2022 Florian Müllner <fmuellner@redhat.com> - 40.10-4
+- Fix struts on login screen
+  Resolves: #2145185
 - Allow gnome portal to access introspection API
-  Resolves: #2144743
+  Resolves: #2079194
 
 * Mon Jun 20 2022 Florian Müllner <fmuellner@redhat.com> - 40.10-3
 - Fix keyboard a11y confirmation dialog
