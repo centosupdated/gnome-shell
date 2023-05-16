@@ -1,6 +1,6 @@
 Name:           gnome-shell
 Version:        3.32.2
-Release:        48%{?dist}
+Release:        50%{?dist}
 Summary:        Window management and application launching for GNOME
 
 Group:          User Interface/Desktops
@@ -66,27 +66,30 @@ Patch56: 0001-main-Unset-the-right-prevFocus-actor-after-the-focus.patch
 Patch57: defend-against-corrupt-notifications.patch
 Patch58: 0001-status-volume-Hide-sliders-initially.patch
 Patch59: 0001-shell-recorder-Restore-cursor-recording.patch
+Patch60: 0001-st-bin-Disallow-st_bin_set_child-with-already-parent.patch
+Patch61: 0001-layout-Initialize-regions-unconditionally.patch
+Patch62: fix-nm-device-settings.patch
 
 # Backport JS invalid access warnings (#1651894, #1663171, #1642482, #1637622)
-Patch60: fix-invalid-access-warnings.patch
-Patch61: more-spurious-allocation-warnings.patch
-Patch62: fix-some-js-warnings.patch
-Patch63: fix-double-disposed-backgrounds.patch
+Patch70: fix-invalid-access-warnings.patch
+Patch71: more-spurious-allocation-warnings.patch
+Patch72: fix-some-js-warnings.patch
+Patch73: fix-double-disposed-backgrounds.patch
 
 # Backport performance fixes under load (#1820760)
-Patch70: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
-Patch71: 0002-environment-Fix-date-conversion.patch
-Patch72: 0003-shell-app-system-Monitor-for-icon-theme-changes.patch
-Patch73: 0004-global-force-fsync-to-worker-thread-when-saving-stat.patch
-Patch74: 0005-app-cache-add-ShellAppCache-for-GAppInfo-caching.patch
-Patch75: 0006-js-Always-use-AppSystem-to-lookup-apps.patch
+Patch80: 0001-environment-reduce-calls-to-g_time_zone_new_local.patch
+Patch81: 0002-environment-Fix-date-conversion.patch
+Patch82: 0003-shell-app-system-Monitor-for-icon-theme-changes.patch
+Patch83: 0004-global-force-fsync-to-worker-thread-when-saving-stat.patch
+Patch84: 0005-app-cache-add-ShellAppCache-for-GAppInfo-caching.patch
+Patch85: 0006-js-Always-use-AppSystem-to-lookup-apps.patch
 
 # Stop screen recording on monitor changes (#1705392)
-Patch80: 0001-screencast-Stop-recording-when-screen-size-or-resour.patch
+Patch90: 0001-screencast-Stop-recording-when-screen-size-or-resour.patch
 
 # Backport OSK fixes (#1871041)
-Patch85: osk-fixes.patch
-Patch86: 0001-keyboard-Only-enable-keyboard-if-ClutterDeviceManage.patch
+Patch95: osk-fixes.patch
+Patch96: 0001-keyboard-Only-enable-keyboard-if-ClutterDeviceManage.patch
 
 # suspend/resume fix on nvidia (#1663440)
 Patch10001: 0001-background-refresh-after-suspend-on-wayland.patch
@@ -280,6 +283,16 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/evolution-calendar.de
 %{_mandir}/man1/%{name}.1.gz
 
 %changelog
+* Thu Dec 01 2022 Florian Müllner <fmuellner@redhat.com> - 3.32.2-50
+- Fix struts on login screen
+  Resolves: #2138941
+- Fix launching network device settings
+  Resolves: #1879405
+
+* Mon Nov 21 2022 Florian Müllner <fmuellner@redhat.com> - 3.32.2-49
+- Fix assert durin StBin destruction
+  Resolves: #2130131
+
 * Fri Aug 12 2022 Florian Müllner <fmuellner@redhat.com> - 3.32.2-48
 - Fix warnings on double-disposed backgrounds
   Resolves: #2116555
